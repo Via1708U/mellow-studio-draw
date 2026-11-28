@@ -1,0 +1,17 @@
+{
+  "name": "慢慢画室 · Mellow Studio",
+  "short_name": "慢慢画室",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fffdfb",
+  "theme_color": "#fffdfb",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "assets/art/abstract-brush-gradient-transparent.png",
+      "sizes": "1254x1254",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

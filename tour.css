@@ -1,0 +1,42 @@
+/* Versioned guide styles keep the overlay matched to its HTML. */
+#studioTour, #studioSettings {
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  color: #655861;
+  background: #fffdfb;
+  border: 1px solid #eadde4;
+  border-radius: 28px;
+  overflow: auto;
+}
+#studioTour {
+  position: fixed;
+  inset: auto 0 max(16px, env(safe-area-inset-bottom));
+  margin: 0 auto;
+}
+#studioTour::backdrop { background: #54415122; backdrop-filter: none; }
+#studioTour .guide-inner, #studioSettings .guide-inner { padding: 24px; }
+.guide-inner h2 { font: 400 24px/1.4 var(--sans); margin: 18px 0 10px; }
+.guide-inner p { font-size: 16px; line-height: 1.7; margin: 0 0 16px; overflow-wrap: anywhere; }
+.guide-inner input { width: 18px; height: 18px; vertical-align: middle; accent-color: #916b80; }
+.guide-top, .guide-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.guide-actions { margin-top: 20px; }
+.guide-top .tour-count { font-size: 14px; }
+.guide-inner button { min-height: 44px; padding: 8px 16px; border-radius: 24px; white-space: nowrap; }
+.guide-top button { padding: 8px; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; }
+.guide-inner button:disabled { opacity: .4; }
+.guide-inner button:focus-visible { outline: 2px solid #916b80; outline-offset: 3px; }
+.guide-inner progress { display: block; appearance: none; -webkit-appearance: none; width: 100%; height: 6px; border: 0; border-radius: 8px; overflow: hidden; background: #f1e8ec; accent-color: #b88b9f; margin-top: 8px; }
+.guide-inner progress::-webkit-progress-bar { background: #f1e8ec; border-radius: 8px; }
+.guide-inner progress::-webkit-progress-value { background: #b88b9f; border-radius: 8px; }
+.guide-inner progress::-moz-progress-bar { background: #b88b9f; border-radius: 8px; }
+.tour-choice { font-size: 14px; line-height: 1.8; }
+.tour-highlight { outline: 2px dashed #b18196; outline-offset: 3px; border-radius: 16px; }
+@media (max-width: 380px) {
+  #studioTour .guide-inner, #studioSettings .guide-inner { padding: 18px; }
+  .guide-inner h2 { font-size: 22px; }
+  .guide-inner button { padding-inline: 12px; }
+}
