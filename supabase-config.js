@@ -1,4 +1,4 @@
-globalThis.MELLOW_SUPABASE = {
+const SUPABASE_CONFIG = {
   url: "https://zwebcqiwqtympidfflzc.supabase.co",
   anonKey: "sb_publishable_Ik209kxUOyG1aCg3Xvqfpg_Cy-NVelP"
 };
