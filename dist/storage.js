@@ -1,0 +1,6 @@
+let dbPromise;
+function db(){return dbPromise ||= new Promise((resolve,reject)=>{const q=indexedDB.open('mellow-studio',1);q.onupgradeneeded=()=>q.result.createObjectStore('projects',{keyPath:'id'});q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);});}
+export async function putProject(project){const d=await db();return new Promise((resolve,reject)=>{const tx=d.transaction('projects','readwrite');tx.objectStore('projects').put(project);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});}
+export async function allProjects(){const d=await db();return new Promise((resolve,reject)=>{const q=d.transaction('projects').objectStore('projects').getAll();q.onsuccess=()=>resolve(q.result.sort((a,b)=>b.updated-a.updated));q.onerror=()=>reject(q.error);});}
+export async function getProject(id){const d=await db();return new Promise((resolve,reject)=>{const q=d.transaction('projects').objectStore('projects').get(id);q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);});}
+export async function removeProject(id){const d=await db();return new Promise((resolve,reject)=>{const tx=d.transaction('projects','readwrite');tx.objectStore('projects').delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}

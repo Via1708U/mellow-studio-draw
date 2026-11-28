@@ -1,0 +1,67 @@
+name: Deploy Mellow Studio to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 源码里不允许出现真实密钥：supabase-config.js 只能是读取注入值的空壳
+      - name: Guard against hardcoded secrets
+        run: |
+          if grep -nE "sb_publishable_|eyJhbGciOi|service_role|https://[a-z0-9]{10,}\.supabase\.co" dist/supabase-config.js; then
+            echo "::error title=源码中出现疑似密钥::dist/supabase-config.js 不应包含真实 URL 或密钥，请改由 Variables / Secrets 注入。"
+            exit 1
+          fi
+          echo "supabase-config.js 检查通过：未发现硬编码密钥。"
+
+      # 部署时注入配置：URL 与 key 都优先取 Variable，key 未建 Variable 时回退到 Secret
+      - name: Inject Supabase config
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY || secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error title=缺少 Supabase 配置::请在仓库 Settings → Secrets and variables → Actions 中配置 SUPABASE_URL 与 SUPABASE_ANON_KEY（Variable 或 Secret 均可，key 建议用 Secret），然后重新运行本工作流。"
+            exit 1
+          fi
+          printf "// 由 GitHub Actions 在部署时生成，请勿手工编辑\nglobalThis.MELLOW_SUPABASE = { url: '%s', key: '%s' };\n" \
+            "$SUPABASE_URL" "$SUPABASE_ANON_KEY" > dist/supabase-config.local.js
+          echo "已写入 dist/supabase-config.local.js（URL 长度 ${#SUPABASE_URL}，key 长度 ${#SUPABASE_ANON_KEY}）"
+
+      - name: Verify injected config
+        run: |
+          test -s dist/supabase-config.local.js || { echo "::error::注入后的配置文件为空"; exit 1; }
+          grep -q "MELLOW_SUPABASE" dist/supabase-config.local.js || { echo "::error::注入内容格式不正确"; exit 1; }
+          ls -la dist/supabase-config.local.js
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,25 @@
+.DS_Store
+.env*
+.dev.vars*
+.sites-runtime/
+outputs/
+node_modules/
+
+# Local exports and private user artwork
+*.mellow
+*.log
+__pycache__/
+.github-upload/
+
+# Supabase 注入配置：本地/CI 生成，含密钥，绝不提交
+dist/supabase-config.local.js
+
+# 部署产物快照（66MB，与 dist 完全重复，由 CI 从 dist 构建）
+deploy-package/
+
+# 开发临时产物
+.screenshots/
+.trae-html-share-packages/
+
+# OpenAI hosting configuration
+.openai/

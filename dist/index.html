@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fffdfb"><meta name="description" content="把今天，慢慢拼起来。在手机、平板和电脑上拼贴照片、自由绘画、练习缠绕画。照片在本机抠图，作品留在此设备。">
+  <meta name="robots" content="noindex, nofollow"><meta property="og:title" content="慢慢画室 · Mellow Studio"><meta property="og:description" content="用拼贴、线条和颜色，留下一点属于自己的时间。"><meta property="og:image" content="https://mellow-studio-manman.s230016112.chatgpt.site/assets/art/abstract-brush-gradient-transparent.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+  <title>慢慢画室 · Mellow Studio</title>
+  <link rel="icon" href="assets/art/abstract-brush-gradient-transparent.png" type="image/png" sizes="1254x1254"><link rel="apple-touch-icon" href="assets/art/abstract-brush-gradient-transparent.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/fonts/wenkai/font.css"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="studio-design.css?v=13"><link rel="stylesheet" href="gesture-studio.css?v=1"><link rel="stylesheet" href="tour.css?v=10"><link rel="stylesheet" href="auth.css?v=2"><link rel="stylesheet" href="cloud.css?v=2"><link rel="stylesheet" href="handbook.css?v=2"><script>document.documentElement.classList.add("motion-ready");</script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-header hero-enter" id="siteHeader" style="--delay:0ms">
+  <a class="brand" href="#home" aria-label="慢慢画室首页"><span class="brand-cat" aria-hidden="true"><img src="assets/art/abstract-brush-gradient-transparent.png" alt="" width="1254" height="1254"></span><span>慢慢画室<small>MELLOW STUDIO</small></span></a>
+  <nav class="main-nav" aria-label="主导航"><a href="#home" data-page="home">我的桌面</a><a href="#practice" data-page="practice">慢练习</a><a href="#gallery" data-page="gallery">我的作品</a><a href="#journal" data-page="journal">心情日志</a></nav>
+  <div class="header-right"><div class="account-area" id="accountArea"></div><button class="quiet-button" id="openFriendsBtn" aria-label="好友与协同" title="好友与协同房间" hidden><i data-icon="users"></i></button><button id="openStudioSettings" aria-label="画室设置" title="画室设置" class="quiet-button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7h7m4 0h7M3 17h11m4 0h3"/><circle cx="12" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/></svg></button><button class="quiet-button" data-action="sound" aria-label="打开声音面板"><i data-icon="headphones"></i><span>听见慢慢</span></button><button class="menu-toggle" aria-controls="mobileMenu" aria-expanded="false" aria-label="打开导航"><span></span><span></span></button></div>
+</header>
+<dialog id="mobileMenu" class="mobile-menu"><div class="mobile-menu-head"><a class="brand" href="#home"><span class="brand-cat" aria-hidden="true"><img src="assets/art/abstract-brush-gradient-transparent.png" alt="" width="1254" height="1254"></span><span>慢慢画室<small>MELLOW STUDIO</small></span></a><button class="icon-button menu-close" aria-label="关闭导航"><i data-icon="close"></i></button></div><nav aria-label="移动端主导航"><a href="#home" data-page="home" style="--delay:0ms">我的桌面 <span>01</span></a><a href="#practice" data-page="practice" style="--delay:60ms">慢练习 <span>02</span></a><a href="#gallery" data-page="gallery" style="--delay:120ms">我的作品 <span>03</span></a></nav><div class="mobile-account" id="mobileAccount"></div><p>慢慢来，画自己的世界。</p></dialog>
+<main id="main" tabindex="-1">
+<section id="home" class="page home-page">
+  <div class="hero">
+    <div class="hero-copy"><div class="eyebrow hero-enter" style="--delay:60ms"><span class="paper-tab-mark" aria-hidden="true"></span> 给自己，一点创作的时间</div><h1><span class="hero-enter" style="--delay:120ms">把今天，</span><span class="hero-enter" style="--delay:180ms">慢慢拼起来。</span></h1><p class="hero-enter" style="--delay:240ms">拼一张照片，画一段线条，涂一点喜欢的颜色。<br>不必有绘画基础，也不必赶着完成。</p><div class="hero-actions hero-enter" style="--delay:300ms"><button class="primary" data-action="new" data-mode="collage">开始我的创作 <i data-icon="arrow-right"></i></button></div><div class="hero-note hero-enter" style="--delay:360ms"><i data-icon="lock"></i><span>照片在本机抠图 · 作品保存在此设备</span></div></div>
+    <div class="collage-desk hero-enter" style="--delay:420ms" id="collageDesk" aria-label="可拖动的拼贴桌面">
+      <span class="desk-paper-tab" aria-hidden="true"></span><span class="desk-caption">给日常，加一点喜欢</span>
+      <div class="desk-piece landscape-piece" data-desk="landscape" tabindex="0" role="button" aria-label="拖动风景照片"><span class="tape"></span><img src="assets/art/sunlit-landscape.png" alt="暖阳下的植物与远山拼贴"><div>收集一些，小小的美好 <span>♡</span></div></div>
+      <div class="desk-piece pattern-piece" data-desk="pattern" tabindex="0" role="button" aria-label="拖动缠绕纹样"><canvas id="heroPattern" width="260" height="250"></canvas><span>one line at a time.</span></div>
+      <div class="desk-piece note-piece" data-desk="note" tabindex="0" role="button" aria-label="拖动便签">慢一点，<br>也没关系。<span>take your time</span></div>
+      <div class="desk-piece cat-piece" data-desk="cat" tabindex="0" role="button" aria-label="拖动抽象标记"><span class="desk-cat-crop"><img src="assets/art/abstract-brush-gradient-transparent.png" alt="猫与画笔的渐变标记" width="1254" height="1254"></span></div>
+      <div class="desk-piece sprig-piece" data-desk="sprig" tabindex="0" role="button" aria-label="拖动植物"><img src="assets/art/daisy-sprig.png" alt="一枝温柔的雏菊"></div>
+      <div class="desk-tip"><i data-icon="hand"></i> 这些小东西，可以随心挪一挪 <button data-action="desk-reset" aria-label="重置桌面">↺</button></div>
+    </div>
+  </div>
+  <section class="ways-section" aria-labelledby="waysHeading">
+    <div class="section-intro reveal"><div><span class="overline">FOLLOW YOUR MOOD</span><h2 id="waysHeading">今天，想怎样开始？</h2></div><div class="motion-control"><span>跟着心情，选一个就好。</span><button id="motionToggle" class="motion-toggle" aria-pressed="false">暂停示意动画</button></div></div>
+    <div class="start-grid">
+      <button class="start-card collage-card reveal" data-story="collage" data-action="new" data-mode="collage"><div class="card-copy"><span class="card-kicker">01 / 拼贴时光</span><h3>把喜欢的，放在一起</h3><p>上传、抠图、叠放，让日常变成自己的小收藏。</p></div><div class="card-art collage-story" aria-hidden="true"><span class="story-paper"></span><img class="story-photo" src="assets/art/sunlit-landscape.png" alt="" loading="lazy"><span class="story-tape"></span><span class="story-sticker"><svg viewBox="0 0 48 64" fill="none"><path d="M22 55C20 39 25 23 32 10M23 40C9 39 8 28 10 24C20 24 24 31 23 40ZM26 29C27 17 39 16 42 18C41 27 35 31 26 29Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div><span class="card-link">开始拼贴 <i data-icon="arrow-right"></i></span></button>
+      <button class="start-card tangle-card reveal" data-story="tangle" data-action="paper-library"><div class="card-copy"><span class="card-kicker">02 / 一笔一画</span><h3>让思绪，跟着线走</h3><p>挑一款曼陀罗或缠绕画，从喜欢的纹样开始。</p></div><div class="card-art tangle-story" aria-hidden="true"><svg viewBox="0 0 300 200" fill="none"><g stroke="#A88C9D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path class="story-line" pathLength="1" d="M50 40h75v75H50z M57 47h61v61H57z M64 54h47v47H64z M71 61h33v33H71z M78 68h19v19H78z"/><path class="story-line" pathLength="1" d="M160 37c-35 40-35 70 0 95 35-25 35-55 0-95z M160 37v95 M160 52l-15 19m15-6 22 19m-22-4-23 17m23-4 23 16m-23-2-18 9"/><path class="story-line" pathLength="1" d="M205 43q40 0 40 40t-40 40q-20 0-20 20t20 20q40 0 40-40 M212 50q26 0 26 33t-26 33m7-59q12 0 12 26t-12 26"/><path class="story-line" pathLength="1" d="M49 151q20-30 40 0t40 0q20-30 40 0 M49 161q20-30 40 0t40 0q20-30 40 0 M49 171q20-30 40 0t40 0q20-30 40 0"/></g></svg></div><span class="card-link">挑选画纸 <i data-icon="arrow-right"></i></span></button>
+      <button class="start-card draw-card reveal" data-story="draw" data-action="new" data-mode="draw"><div class="card-copy"><span class="card-kicker">03 / 随心涂画</span><h3>今天是什么颜色？</h3><p>换支画笔，选个颜色。不用想好，落笔就很好。</p></div><div class="card-art draw-story" aria-hidden="true"><svg viewBox="0 0 300 200" fill="none"><path class="color-stroke" d="M62 115C25 65 115 28 135 88S210 160 233 70" stroke="#EAC6D6" stroke-width="36" stroke-linecap="round"/><path class="color-stroke" d="M76 155C126 182 225 161 224 124" stroke="#F0E1B9" stroke-width="26" stroke-linecap="round"/><path class="color-stroke" d="M88 48Q143 4 185 48" stroke="#EFCEB7" stroke-width="22" stroke-linecap="round"/></svg><span class="paint-cursor"><i data-icon="pen"></i></span></div><span class="card-link">随心画一会儿 <i data-icon="arrow-right"></i></span></button>
+    </div>
+  </section>
+  <section class="tagline-section" aria-label="创作的意义"><span class="overline reveal">A LITTLE LESS PERFECT, A LITTLE MORE YOU</span><h2><span class="tagline-word">不必</span><span class="tagline-word">画得完美，</span><br><span class="tagline-word">只要</span><span class="tagline-word">越来越像</span><span class="tagline-word">自己。</span></h2><p class="reveal">一张纸容得下你的好心情，也容得下暂时说不清的感受。</p></section>
+  <section class="steps-section reveal" aria-labelledby="stepsHeading"><div class="section-intro"><div><span class="overline">MAKE A LITTLE ROOM</span><h2 id="stepsHeading">给自己十分钟，就从这里开始。</h2></div></div><div class="steps-grid"><article><span>01</span><h3>选一张纸</h3><p>从拼贴、自由绘画或一个小练习开始，不需要准备材料。</p></article><article><span>02</span><h3>留下今天的颜色</h3><p>照片可以抠图，文字可以改样子，画错了也可以撤销。</p></article><article><span>03</span><h3>把喜欢的带走</h3><p>导出图片留念，或保存工程文件，下次接着画。</p></article></div></section>
+  <section class="faq-section reveal" aria-labelledby="faqHeading"><div><span class="overline">BEFORE YOU BEGIN</span><h2 id="faqHeading">开始前，<br>你也许想知道。</h2><p>没有标准答案，只有你自己的节奏。</p></div><div class="faq-list">
+    <details><summary>不会画画，也可以开始吗？</summary><p>可以。从移动一张照片、添一句话或画一条线开始就很好。慢练习提供分步提示，你也可以随时关掉引导，自由创作。</p></details>
+    <details><summary>手机和 iPad 能用吗？</summary><p>可以在浏览器中打开。手机使用底部工具栏，平板有更大的画布；支持手指和手写笔输入。当前画笔使用固定笔宽，尚未实现真实压感。</p></details>
+    <details><summary>照片会上传到哪里？</summary><p>照片编辑与自动抠图在当前设备的浏览器中完成，不发送到云端。第一次使用抠图时，需要联网下载模型。复杂边缘可以手动擦除或恢复。</p></details>
+    <details><summary>作品会自动保存吗？</summary><p>会，保存在当前浏览器的作品库中。清理浏览器数据可能删除作品；建议定期导出 .mellow 工程文件备份。当前没有跨设备自动同步。</p></details>
+    <details><summary>可以带着作品换一台设备吗？</summary><p>可以。在编辑器中选择“导出作品”，选择“工程”，把下载的 .mellow 文件传到另一台设备，再从“我的作品”导入。PNG 和 JPG 用于图片分享。</p></details>
+    <details><summary>声音和动画可以关掉吗？</summary><p>可以。声音由你主动开启，可分别调节音量或定时停止。首页示意动画可以暂停；开启系统的“减少动态效果”后，会直接显示静态画面。实时 AI 生图目前尚未接入。</p></details>
+  </div></section>
+  <section class="final-invitation reveal"><span class="invitation-paper" aria-hidden="true"><svg class="pencil-trace" viewBox="0 0 48 24" fill="none" aria-hidden="true"><path d="M3 15C12 8 22 8 40 10M9 19C19 15 29 14 45 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><h2>此刻，就给自己一张纸。</h2><p>不必完成，也是一段好时光。</p><button class="primary" data-action="new" data-mode="collage">开始我的创作 <i data-icon="arrow-right"></i></button><a href="#gallery" class="text-button">继续我的作品 <i data-icon="arrow-right"></i></a></section>
+  <footer><a class="footer-brand" href="#home">慢慢画室 · Mellow Studio</a><span>慢慢来，画自己的世界。</span><div class="footer-links"><button data-info="privacy">隐私说明</button><button data-info="terms">使用说明</button><button data-action="about">关于画室</button></div></footer>
+
+</section>
+<section id="practice" class="page library-page" hidden><div class="page-heading"><span class="overline">A MOMENT TO YOURSELF</span><h1>陪你，慢慢画。</h1><p>选一个小练习，让注意力回到手上的一笔一画。随时可以停下来。</p></div><div id="practiceGrid" class="practice-grid"></div><div class="soft-note">每个练习都可以跳过引导、自由创作。这里没有评分，也不需要交作业。</div></section>
+<section id="gallery" class="page library-page" hidden><div class="page-heading row-heading"><div><span class="overline">YOUR LITTLE COLLECTION</span><h1>留下的，小美好。</h1><p>保存在此浏览器的私人作品。导出工程文件，可以备份或带到其他设备。</p></div><div class="button-row"><button class="secondary" data-action="create-collab" hidden><i data-icon="users"></i> 开一间协同</button><button class="secondary" data-action="import-project"><i data-icon="upload"></i> 导入工程</button><button class="primary" data-action="new" data-mode="collage"><i data-icon="plus"></i> 新的创作</button></div></div><div id="galleryGrid" class="gallery-grid"></div></section><section id="journal" class="page journal-page" hidden><div class="page-heading"><span class="overline">MOOD JOURNAL</span><h1>心情，被记下来了。</h1><p>每一次带心情的创作，都按时间排在这里。想找某个晴天或雨夜，往下翻就好。</p></div><div id="journalList" class="journal-list"></div></section>
+<section id="login" class="page auth-page" hidden>
+  <div class="auth-layout">
+    <div class="auth-intro">
+      <span class="overline">A QUIET CORNER FOR YOU</span>
+      <h1>先登录，<br>再慢慢画。</h1>
+      <p>作品、练习和桌面摆放都还在原处。账号只是确认一下，此刻坐在这里的是你。</p>
+      <ul class="auth-notes">
+        <li><span>01</span>邮箱和密码由 Supabase 托管，只用于确认身份，不上传你的照片和作品。</li>
+        <li><span>02</span>登录状态保存在当前浏览器，换设备或清理数据后需要重新登录。</li>
+        <li><span>03</span>退出登录不会删除作品，它们仍然留在“我的作品”里。</li>
+      </ul>
+    </div>
+    <div class="auth-card">
+      <div class="auth-tabs" role="tablist" aria-label="登录或注册">
+        <button type="button" role="tab" id="loginTab" aria-controls="loginForm" aria-selected="true" data-auth-tab="login">登录</button>
+        <button type="button" role="tab" id="registerTab" aria-controls="registerForm" aria-selected="false" data-auth-tab="register" tabindex="-1">注册</button>
+      </div>
+      <p class="auth-hint" id="authHint">还没有账号？切换到注册，几秒就能开始。</p>
+      <form id="loginForm" class="auth-form" role="tabpanel" aria-labelledby="loginTab" novalidate>
+        <div class="auth-field">
+          <label for="loginEmail">邮箱</label>
+          <input id="loginEmail" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="254" placeholder="you@example.com" aria-describedby="loginEmailError">
+          <p class="auth-error" id="loginEmailError" role="alert"></p>
+        </div>
+        <div class="auth-field">
+          <label for="loginPassword">密码</label>
+          <div class="auth-password">
+            <input id="loginPassword" name="password" type="password" autocomplete="current-password" required maxlength="72" aria-describedby="loginPasswordError">
+            <button type="button" class="auth-eye" data-auth-eye="loginPassword" aria-pressed="false" aria-label="显示密码">显示</button>
+          </div>
+          <p class="auth-error" id="loginPasswordError" role="alert"></p>
+        </div>
+        <button class="primary auth-submit" type="submit">进入画室</button>
+        <p class="auth-status" id="loginStatus" role="status" aria-live="polite"></p>
+        <p class="auth-foot">忘记密码可以联系画室管理员，在 Supabase 控制台重置。</p>
+      </form>
+      <form id="registerForm" class="auth-form" role="tabpanel" aria-labelledby="registerTab" novalidate hidden>
+        <div class="auth-field">
+          <label for="registerName">怎么称呼你（可选）</label>
+          <input id="registerName" name="displayName" type="text" autocomplete="nickname" maxlength="24" placeholder="例如：慢慢">
+          <p class="auth-error" id="registerNameError" role="alert"></p>
+        </div>
+        <div class="auth-field">
+          <label for="registerEmail">邮箱</label>
+          <input id="registerEmail" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="254" placeholder="you@example.com" aria-describedby="registerEmailError">
+          <p class="auth-error" id="registerEmailError" role="alert"></p>
+        </div>
+        <div class="auth-field">
+          <label for="registerPassword">密码</label>
+          <div class="auth-password">
+            <input id="registerPassword" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72" aria-describedby="registerPasswordError">
+            <button type="button" class="auth-eye" data-auth-eye="registerPassword" aria-pressed="false" aria-label="显示密码">显示</button>
+          </div>
+          <p class="auth-error" id="registerPasswordError" role="alert"></p>
+        </div>
+        <div class="auth-field">
+          <label for="registerConfirm">再输一次密码</label>
+          <input id="registerConfirm" name="confirm" type="password" autocomplete="new-password" required maxlength="72" aria-describedby="registerConfirmError">
+          <p class="auth-error" id="registerConfirmError" role="alert"></p>
+        </div>
+        <button class="primary auth-submit" type="submit">注册并进入画室</button>
+        <p class="auth-status" id="registerStatus" role="status" aria-live="polite"></p>
+        <p class="auth-foot">注册后可能需要到邮箱点击确认链接；确认完成再回来登录即可。</p>
+      </form>
+    </div>
+  </div>
+</section>
+<section id="book" class="page book-page" hidden aria-label="手账书"></section>
+</main>
+<section id="editor" tabindex="-1" hidden aria-label="创作画室">
+  <header class="editor-header"><button class="icon-button" data-action="home" aria-label="返回桌面"><i data-icon="arrow-left"></i></button><span class="brand-cat" aria-hidden="true"><img src="assets/art/abstract-brush-gradient-transparent.png" alt="" width="1254" height="1254"></span><div class="document-heading"><input id="projectName" value="今天的小美好" aria-label="作品名称" maxlength="60"><span id="saveStatus" role="status">保存在此设备</span><button class="mood-chip" id="moodChip" data-action="open-mood" title="给这一页记一个心情">🫧 记心情</button></div><div class="editor-header-actions"><button class="icon-button" data-action="undo" aria-label="撤销"><i data-icon="undo"></i></button><button class="icon-button" data-action="redo" aria-label="重做"><i data-icon="redo"></i></button><span class="separator"></span><button class="quiet-button" data-action="sound" aria-label="声音"><i data-icon="headphones"></i></button><button class="secondary" data-action="focus" aria-label="专注模式"><i data-icon="maximize"></i><span>专注</span></button><button class="secondary" data-action="book-preview" aria-label="翻书预览"><span>📖 翻书</span></button><button class="primary export-button" data-action="export" aria-label="导出作品"><i data-icon="download"></i><span>导出作品</span></button></div></header>
+  <div class="editor-layout">
+    <aside class="tool-rail" aria-label="创作工具"><button data-tool="select" class="tool active" aria-label="选择与移动"><i data-icon="pointer"></i><span>选择</span></button><button data-tool="draw" class="tool" aria-label="画笔"><i data-icon="pen"></i><span>画笔</span></button><button data-tool="elements" class="tool"><i data-icon="shapes"></i><span>素材</span></button><button data-tool="photo" class="tool"><i data-icon="image"></i><span>照片</span></button><button data-tool="text" class="tool"><i data-icon="type"></i><span>文字</span></button><button data-tool="background" class="tool"><i data-icon="palette"></i><span>纸张</span></button><button data-tool="ai" class="tool"><i data-icon="pen"></i><span>灵感</span></button><button data-tool="gesture" class="tool" aria-label="手势画室"><i data-icon="hand"></i><span>手势</span></button><button data-tool="layers" class="tool mobile-layer"><i data-icon="layers"></i><span>图层</span></button></aside>
+    <aside class="tool-panel" id="toolPanel"><div class="panel-heading"><h2 id="panelTitle">随心摆一摆</h2><button class="icon-button close-panel" data-action="close-panel" aria-label="收起工具"><i data-icon="close"></i></button></div><div id="panelContent"></div></aside>
+    <div class="workspace" id="workspace"><div class="practice-banner" id="practiceBanner" hidden><span aria-hidden="true"><i data-icon="pen"></i></span><div><small id="practiceCounter"></small><p id="practicePrompt"></p></div><button class="quiet-button" data-action="practice-next">下一步 →</button><button class="icon-button" data-action="practice-close" aria-label="关闭练习引导">×</button></div><div class="canvas-area" id="canvasArea"><div class="paper-frame" id="paperFrame"><canvas id="artCanvas"></canvas></div></div><div class="canvas-toolbar"><button class="icon-button" data-action="zoom-out" aria-label="缩小">−</button><button id="zoomLabel" data-action="fit">100%</button><button class="icon-button" data-action="zoom-in" aria-label="放大">＋</button><span></span><button data-action="fit"><i data-icon="frame"></i> 适合画布</button><button data-action="layers" class="mobile-layer" aria-label="显示图层面板"><i data-icon="layers"></i></button></div><div class="page-strip" id="pageStrip" aria-label="手账分页"></div><div class="workspace-caption">慢慢来，每一笔都有自己的样子。</div></div>
+    <aside class="layers-panel" id="layersPanel"><div class="panel-heading"><h2>图层 <span id="layerCount">0</span></h2><button class="icon-button" data-action="duplicate" aria-label="复制选中图层"><i data-icon="copy"></i></button></div><p class="panel-hint">上面的图层，会盖住下面的。</p><div class="layer-list" id="layerList"></div><div class="layer-bottom"><button class="icon-button" data-action="layer-up" title="上移一层" aria-label="上移一层">↑</button><button class="icon-button" data-action="layer-down" title="下移一层" aria-label="下移一层">↓</button><button class="icon-button" data-action="front" title="置顶" aria-label="置顶">⇡</button><button class="icon-button" data-action="back" title="置底" aria-label="置底">⇣</button><button class="icon-button danger" data-action="delete" aria-label="删除选中图层"><i data-icon="trash"></i></button></div><div class="selection-properties" id="selectionProperties"></div></aside>
+  </div>
+  <div id="gestureHud" class="gesture-hud" hidden role="status" aria-live="polite"><b>手势画室</b><span id="gestureStatus">正在找你的手</span><span id="gestureTip">食指移动，捏合后开始画</span></div><aside id="gestureDock" class="gesture-dock" hidden aria-label="手势摄像头预览"><div class="gesture-dock-header"><span class="gesture-live">手势镜头</span><button type="button" data-gesture-dock-close aria-label="关闭手势镜头">关闭</button></div><div id="gestureVideoWrap" class="gesture-video-wrap is-mirrored"><video id="gestureVideo" playsinline muted></video><canvas id="gestureVideoOverlay"></canvas></div></aside><svg id="gesturePathPreview" class="gesture-path-preview" width="100%" height="100%" aria-hidden="true"><path></path></svg><span id="gestureCursor" class="gesture-cursor" hidden aria-hidden="true"></span>
+</section>
+<button class="sound-fab" id="soundFab" data-action="sound"><span class="sound-art">♫</span><span><strong id="soundFabTitle">给此刻，一点声音</strong><small id="soundFabSub">雨声 · 海浪 · 柔和旋律</small></span><i data-icon="headphones"></i></button>
+<div id="soundPanel" class="sound-panel" hidden><div class="panel-heading"><div><span class="overline">SOUNDS OF SLOW</span><h2>此刻，听见什么？</h2></div><button class="icon-button" data-action="sound-close" aria-label="关闭声音面板">×</button></div><p>混合一点声音，让你的画室更像你。</p><div id="soundTracks"></div><div class="sound-footer"><button class="secondary" data-action="sound-stop">全部暂停</button><label>定时停止<select id="soundTimer"><option value="0">不设置</option><option value="5">5 分钟</option><option value="15">15 分钟</option><option value="30">30 分钟</option></select></label></div><small class="source-note">原创合成音景与旋律 · 从轻音量开始</small></div>
+<dialog id="infoModal" aria-labelledby="infoTitle"><div class="modal-inner"><h2 id="infoTitle"></h2><div id="infoContent"></div><div class="button-row"><button class="primary" id="infoClose">知道了</button></div></div></dialog>
+<dialog id="modal"><div id="modalContent"></div></dialog><div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="photoInput" accept="image/png,image/jpeg,image/webp,image/heic,image/heif" multiple hidden><input type="file" id="projectInput" accept=".mellow,.json,application/json" hidden>
+<script type="module" src="experience.js?v=11"></script><script src="assets/fabric.min.js"></script><script src="assets/supabase.min.js"></script><script src="supabase-config.local.js"></script><script type="module" src="cloud.js"></script><script type="module" src="friends.js?v=2"></script><script type="module" src="collab.js?v=2"></script><script type="module" src="gallery-cloud.js?v=2"></script><script type="module" src="handbook.js"></script><script type="module" src="app.js?v=16"></script><script type="module" src="login.js?v=3"></script>
+<dialog id="studioTour" class="guide-sheet" aria-labelledby="tourTitle"><div class="guide-inner">
+<div class="guide-top"><span class="tour-count"></span><button data-skip>暂时退出</button></div>
+<progress max="5" value="1" aria-label="导览进度"></progress>
+<div aria-live="polite" aria-atomic="true"><h2 id="tourTitle"></h2><p></p></div>
+<label class="tour-choice" hidden><input id="tourHide" type="checkbox"> 以后不再自动显示导览</label>
+<div class="guide-actions"><button data-back>上一步</button><button class="primary" data-next>下一步 →</button></div></div></dialog>
+<dialog id="studioSettings" aria-labelledby="settingsTitle"><div class="guide-inner"><h2 id="settingsTitle">画室设置</h2><p>新手导览</p><label><input type="checkbox"> 下次打开画室时自动显示导览</label><div class="guide-actions"><button data-close>关闭</button><button class="primary" data-replay>重新体验导览</button></div></div></dialog>
+<script type="module" src="tour.js"></script></body></html>
