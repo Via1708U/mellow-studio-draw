@@ -24,6 +24,7 @@ const SUPABASE_URL = Deno.env.get('SUPABASE_URL') || '';
 const SERVICE_KEY =
   Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || Deno.env.get('SUPABASE_SECRET_KEY') || '';
 const DAILY_LIMIT = Number(Deno.env.get('AI_DAILY_LIMIT') || 5);
+const GLOBAL_DAILY_LIMIT = Number(Deno.env.get('AI_GLOBAL_DAILY_LIMIT') || 10);
 
 // 只在服务端使用：校验登录用户、统计当天生成次数。不会返回给浏览器。
 const admin =
@@ -137,6 +138,18 @@ Deno.serve(async (req) => {
   }
   if ((count ?? 0) >= DAILY_LIMIT) {
     return json({ error: `今天已经画了 ${DAILY_LIMIT} 张，明天再来吧。` }, 429);
+  }
+
+  // 全站总上限：防止有人批量注册账号刷额度。
+  const { count: dayTotal, error: totalError } = await admin
+    .from('ai_generations')
+    .select('id', { count: 'exact', head: true })
+    .gte('created_at', todayStart().toISOString());
+  if (totalError) {
+    return json({ error: '暂时无法统计今天的生成次数，请稍后再试。' }, 500);
+  }
+  if ((dayTotal ?? 0) >= GLOBAL_DAILY_LIMIT) {
+    return json({ error: '今天全站的生成额度用完了，明天再来吧。' }, 429);
   }
 
   const apiKey = Deno.env.get('SILICONFLOW_API_KEY');

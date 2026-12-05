@@ -820,15 +820,18 @@ async function generateAiArt(){
     if(!data?.image)throw new Error('生成服务没有返回图片，请稍后再试。');
     aiState={busy:false,error:'',image:data.image};
   }catch(e){
-    aiState={busy:false,error:aiErrorMessage(e),image:''};
+    aiState={busy:false,error:await aiErrorMessage(e),image:''};
   }
   if(activeTool==='ai')renderPanel();
 }
-function aiErrorMessage(e){
+async function aiErrorMessage(e){
   const status=Number(e?.status||e?.context?.status||0);
   if(status===404)return '生成服务还没有部署：部署 Supabase 的 generate-art 函数后就能用了。';
   if(status===401||status===403)return '登录状态已过期，请重新登录后再试。';
-  if(status===429)return '今天已经画满 5 张了，明天再来吧。';
+  if(status===429){
+    try{const body=await e.context.json();if(body?.error)return body.error;}catch{}
+    return '今天的生成额度用完了，明天再来吧。';
+  }
   if(status>=500)return '生成服务暂时开小差了，请稍后再试。';
   if(e?.name==='FunctionsFetchError')return '连不上生成服务，请检查网络。';
   return e?.message||'生成没有完成，请稍后再试。';

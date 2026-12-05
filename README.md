@@ -61,7 +61,7 @@ python3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 
 ## 当前边界
 
-- 灵感小助手依赖单独部署的 Supabase Edge Function（`supabase/functions/generate-art`），需要配置 `SILICONFLOW_API_KEY`；未部署或未配置时面板会提示服务未就绪。每个账号每天最多生成 5 张（UTC 自然日）。
+- 灵感小助手依赖单独部署的 Supabase Edge Function（`supabase/functions/generate-art`），需要配置 `SILICONFLOW_API_KEY`；未部署或未配置时面板会提示服务未就绪。每个账号每天最多生成 5 张、全站每天最多 10 张（UTC 自然日，可用 `AI_DAILY_LIMIT` / `AI_GLOBAL_DAILY_LIMIT` 调整）。
 - 手势画室需要 HTTPS 或 localhost、摄像头权限与本地 MediaPipe 资源；首次需运行 `bash scripts/fetch-gesture-assets.sh`。视频流只用于当前浏览器会话，关闭后会停止。
 - 不支持真实 Apple Pencil 压感；笔触采用用户设置的宽度。
 - 绘画橡皮为整笔擦除；抠图修整支持像素级擦除与恢复。
