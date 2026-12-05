@@ -1,7 +1,7 @@
 import {papers} from './paper-designs.js';
 import {icons} from './icons.js';
 import {paintPattern,patternData,exercises} from './patterns.js';
-import {putProject,allProjects,getProject,removeProject} from './storage.js';
+import {putProject,allProjects,getProject,removeProject,putSession,getSession,allSessions} from './storage.js?v=3';
 import {removeBackground} from './cutout.js';
 import {createGestureStudio} from './gesture-studio.js';
 import {auth} from './auth.js?v=2';
@@ -26,6 +26,277 @@ let pages = [];                 // [{id, scene, mood:{key,label}, note, updated}
 let pageIndex = 0;
 let bookMeta = null;            // {title, subtitle, author, createdAt}
 let pageBusy = false;           // 翻页过程中禁止重复触发
+// ---- 创作流程：情绪签到 → 艺术创作 → 反思回响 ----
+let pendingCreation = null;     // 情绪前测完成后要去的地方
+let pendingOpen = null;         // 已有作品：继续 / 新记录的上下文
+let pendingSession = null;      // 已保存、等待关联新作品的前测记录
+let currentSessionId = null;    // 当前作品对应的唯一前测 sessionId
+let currentSession = null;      // 当前 session 缓存，包含前测与后测
+let checkinPhase = 'pre';       // pre：创作前测；post：创作后测
+let pendingPostAction = null;   // 后测后继续导出或退出
+let checkinSubmitting = false;
+const checkinResponses = new Map();
+let checkinSpeech = null;
+const CHECKIN_ITEMS = [
+  {key:'tired-awake',left:'疲倦',leftEn:'Tired',right:'清醒',rightEn:'Awake'},
+  {key:'content-discontent',left:'满足',leftEn:'Content',right:'不满足',rightEn:'Discontent'},
+  {key:'agitated-calm',left:'烦躁',leftEn:'Agitated',right:'平静',rightEn:'Calm'},
+  {key:'energy-without-energy',left:'精力充沛',leftEn:'Full of energy',right:'缺乏精力',rightEn:'Without energy'},
+  {key:'unwell-well',left:'感觉不好',leftEn:'Unwell',right:'感觉良好',rightEn:'Well'},
+  {key:'relaxed-tense',left:'放松',leftEn:'Relaxed',right:'紧张',rightEn:'Tense'}
+];
+// ---- 创作前后测：统一量表与三维度计分 ----
+// 量表版本：Short Mood Scale (Wilhelm & Schoebi, 2007)，0–5 评分 (Kanning, 2013)
+const SCALE_VERSION='short-mood-scale@1';
+const SCALE_META={name:'Short Mood Scale',reference:'Wilhelm & Schoebi, 2007',responseFormat:'0-5',formatReference:'Kanning, 2013',version:SCALE_VERSION};
+const SCALE_INSTRUCTION={zh:'此刻，我感觉……',en:'At this moment, I feel...'};
+// 题号 Q1..Q6 与 CHECKIN_ITEMS 的顺序一一对应；q 为 0 基索引
+const DIMENSIONS=[
+  {key:'valence',label:'愉悦度',en:'Valence',formula:'(5 − Q2 + Q5) / 2',q:[1,4]},        // Q2 满足—不满足，Q5 感觉不好—感觉良好
+  {key:'calmness',label:'平静程度',en:'Calmness',formula:'(Q3 + 5 − Q6) / 2',q:[2,5]},     // Q3 烦躁—平静，Q6 放松—紧张
+  {key:'energeticArousal',label:'精力状态',en:'Energetic Arousal',formula:'(Q1 + 5 − Q4) / 2',q:[0,3]} // Q1 疲倦—清醒，Q4 精力充沛—缺乏精力
+];
+// 仅当六题顺序与本量表完全一致时才计分，避免把不同量表的数据混合计算
+function computeScores(responses){
+  if(!Array.isArray(responses)||responses.length!==CHECKIN_ITEMS.length) return null;
+  const expected=CHECKIN_ITEMS.map(i=>i.key);
+  if(!responses.every((r,i)=>r&&r.key===expected[i])) return null;
+  const vals=responses.map(r=>(r&&r.declined!==true&&r.value!=null&&Number.isFinite(Number(r.value)))?Number(r.value):null);
+  const out={};
+  DIMENSIONS.forEach(def=>{
+    const a=vals[def.q[0]],b=vals[def.q[1]];
+    const recorded=a!=null&&b!=null;
+    let value=null;
+    if(recorded){
+      if(def.key==='valence') value=(5-a+b)/2;            // (5 − Q2 + Q5) / 2
+      else if(def.key==='calmness') value=(a+5-b)/2;      // (Q3 + 5 − Q6) / 2
+      else value=(a+5-b)/2;                               // (Q1 + 5 − Q4) / 2
+      value=Math.round(value*10)/10;
+    }
+    out[def.key]={key:def.key,label:def.label,en:def.en,formula:def.formula,value,recorded,note:recorded?null:'未记录'};
+  });
+  return out;
+}
+// 把任意版本的 session 归一化成统一结构（前测块 / 后测块 + 三维度得分 + 作品快照），不破坏旧数据
+function normalizeSession(session,project){
+  if(!session) return session;
+  const s={...session};
+  if(!s.pretest&&Array.isArray(s.responses)){
+    s.pretest={status:'completed',completedAt:s.createdAt,scale:s.scale||SCALE_META,instruction:s.instruction||SCALE_INSTRUCTION,responses:s.responses,notes:s.notes||{}};
+  }
+  if(s.pretest){
+    if(!s.pretest.scale) s.pretest.scale=SCALE_META;
+    if(!s.pretest.scores) s.pretest.scores=computeScores(s.pretest.responses);
+  }
+  if(s.posttest&&Array.isArray(s.posttest.responses)&&!s.posttest.scores){
+    s.posttest={...s.posttest,scores:computeScores(s.posttest.responses)};
+  }
+  if(!s.scaleVersion) s.scaleVersion=SCALE_VERSION;
+  s.artworkId=s.artworkId||s.projectId||s.artwork?.id||null;
+  if(!s.artwork&&project){
+    s.artwork={id:project.id,name:project.name||'',thumbnail:project.thumbnail||'',mode:project.mode||'',createdAt:project.createdAt||project.updated||s.createdAt,updatedAt:project.updated||s.updatedAt};
+  }
+  return s;
+}
+function scoresHtml(scores){
+  if(!scores) return '';
+  return `<ul class="journal-dimensions">${DIMENSIONS.map(d=>{const r=scores[d.key];if(!r)return '';return `<li><span>${esc(r.label)}<small lang="en">${esc(r.en)}</small></span><strong>${r.recorded?`${r.value} / 5`:'未记录'}</strong></li>`;}).join('')}</ul>`;
+}
+const FLOW_STEPS = [{no:'01',label:'情绪签到'},{no:'02',label:'艺术创作'},{no:'03',label:'反思回响'}];
+function flowProgress(stage=1,extra=''){
+  return `<div class="flow-progress ${extra}" role="list" aria-label="创作流程：情绪签到、艺术创作、反思回响">${FLOW_STEPS.map((step,i)=>{
+    const n=i+1,state=n<stage?'is-done':n===stage?'is-active':'';
+    return `${i?'<span class="flow-line" aria-hidden="true"></span>':''}<span class="flow-step ${state}" role="listitem"${n===stage?' aria-current="step"':''}><span class="flow-dot">${n<stage?'✓':step.no}</span><span class="flow-name">${step.label}</span></span>`;
+  }).join('')}</div>`;
+}
+function renderCheckinItems(){
+  const root=$('#checkinScale');if(!root)return;
+  root.innerHTML=CHECKIN_ITEMS.map((item,index)=>`<fieldset class="checkin-item" data-checkin-row="${item.key}"><legend><span>${String(index+1).padStart(2,'0')}</span>${item.left} — ${item.right}<small lang="en">${item.leftEn} — ${item.rightEn}</small></legend><div class="checkin-item-scale"><span class="checkin-anchor">${item.left}<small lang="en">${item.leftEn}</small></span><div class="checkin-radios">${[0,1,2,3,4,5].map(value=>`<label class="checkin-radio"><input type="radio" name="checkin-${item.key}" value="${value}" data-checkin-item="${item.key}" aria-label="${value} 分"><span>${value}</span></label>`).join('')}</div><span class="checkin-anchor is-right">${item.right}<small lang="en">${item.rightEn}</small></span></div><label class="checkin-decline"><input type="radio" name="checkin-${item.key}" value="declined" data-checkin-item="${item.key}"><span>不愿回答</span></label></fieldset>`).join('');
+}
+function updateCheckinProgress(){
+  const count=checkinResponses.size,submit=$('#checkinSubmit');
+  if($('#checkinProgress'))$('#checkinProgress').textContent=checkinSubmitting?'正在保存这次创作记录…':`已完成 ${count} / ${CHECKIN_ITEMS.length} 项`;
+  if(submit)submit.disabled=checkinSubmitting||count!==CHECKIN_ITEMS.length;
+  if($('#posttestLater'))$('#posttestLater').disabled=checkinSubmitting;
+  if($('#posttestSkip'))$('#posttestSkip').disabled=checkinSubmitting;
+}
+function updateSpeechButtons(activeTarget=''){
+  $$('[data-action="checkin-speech"]').forEach(button=>{const active=button.dataset.target===activeTarget;button.classList.toggle('is-listening',active);button.setAttribute('aria-pressed',String(active));const label=button.querySelector('span:last-child');if(label)label.textContent=active?'停止录音':'语音输入';});
+}
+function stopCheckinSpeech(){
+  if(!checkinSpeech)return;
+  const active=checkinSpeech;checkinSpeech=null;
+  try{active.recognition.stop();}catch{}
+  updateSpeechButtons();
+}
+function renderCheckinSupport(){
+  const supported=Boolean(window.SpeechRecognition||window.webkitSpeechRecognition);
+  $$('[data-action="checkin-speech"]').forEach(button=>button.disabled=!supported);
+  const note=$('#checkinSpeechSupport');if(note)note.textContent=supported?'语音转文字需要麦克风权限，识别后的文字可以直接修改。':'当前浏览器不支持语音转文字，可以直接输入文字。';
+}
+function configureCheckinPhase(phase){
+  checkinPhase=phase;const post=phase==='post';
+  $('#checkinOverline').textContent=post?'EMOTIONAL POST-TEST':'EMOTIONAL CHECK-IN';
+  $('#checkinDescription').textContent=post?'创作告一段落后，请再根据此刻的真实感受作答。条目、顺序与评分方式均与创作前测一致。':'在开始创作前，请根据此刻的真实感受作答。每题 0–5 分，0 更接近左侧描述，5 更接近右侧描述；没有好坏，也可以选择“不愿回答”。';
+  $('#posttestAssurance').hidden=!post;
+  $('.checkin-notes-heading .overline').textContent=post?'OPTIONAL REFLECTIONS':'A FEW OPTIONAL NOTES';
+  $('#checkinNotesTitle').textContent=post?'留下最后的反思回响。':'再留一点创作线索。';
+  const questions=post?['今天最终创作了什么？','创作过程中有什么感受和体验？','最终作品与最初的创作意图是否一致？为什么？']:['今天想创作什么？','目前有什么创作思路？','你正在什么情境下进行创作？'];
+  const placeholders=post?['例如：一张记录今天散步的拼贴','可以写下专注、放松、困难、惊喜，或任何真实体验','例如：基本一致，我保留了最初的暖色主题；也可以说说不一致的地方']:['例如：一张关于周末散步的拼贴','颜色、素材、构图，或任何还说不完整的想法','例如：午休时，在安静的房间里，有十分钟空闲'];
+  $$('.checkin-question-head label').forEach((label,index)=>label.innerHTML=`${questions[index]}<span>选填</span>`);
+  ['checkinIntention','checkinIdeas','checkinContext'].forEach((field,index)=>{$('#'+field).placeholder=placeholders[index];});
+  $('#checkinCancel').hidden=post;$('#posttestLater').hidden=!post;$('#posttestSkip').hidden=!post;
+  $('#checkinSubmit').textContent=post?'保存后测并继续 →':'保存并进入创作 →';
+}
+function resetCheckinForm(){
+  stopCheckinSpeech();checkinSubmitting=false;checkinResponses.clear();
+  const form=$('#emotionalCheckinForm');if(form)form.reset();
+  $$('.checkin-item').forEach(item=>item.classList.remove('has-error'));
+  updateCheckinProgress();renderCheckinSupport();
+}
+function startMoodCheckin(destination={}){
+  const current=location.hash.slice(1);
+  pendingCreation={...destination,returnTo:['home','practice','gallery'].includes(current)?current:'home'};
+  pendingSession=null;pendingPostAction=null;configureCheckinPhase('pre');resetCheckinForm();
+  if($('#modal').open)closeModal();
+  navigate('checkin');
+}
+function toggleCheckinSpeech(targetId){
+  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Recognition){toast('当前浏览器不支持语音转文字，请直接输入文字。');return;}
+  if(checkinSpeech?.target.id===targetId){stopCheckinSpeech();return;}
+  stopCheckinSpeech();
+  const target=document.getElementById(targetId);if(!target)return;
+  const recognition=new Recognition(),state={recognition,target,base:target.value.trim(),final:''};
+  checkinSpeech=state;recognition.lang='zh-CN';recognition.interimResults=true;recognition.continuous=false;
+  recognition.onresult=event=>{
+    if(checkinSpeech!==state)return;
+    let interim='';
+    for(let i=event.resultIndex;i<event.results.length;i++){const text=event.results[i][0].transcript;if(event.results[i].isFinal)state.final+=text;else interim+=text;}
+    const addition=state.final+interim;
+    target.value=[state.base,addition].filter(Boolean).join(state.base&&addition?' ':'').slice(0,Number(target.maxLength)||1000);
+  };
+  recognition.onerror=event=>{
+    if(checkinSpeech!==state)return;
+    const message=event.error==='not-allowed'?'麦克风权限未开启，可以允许权限后再试，或直接输入文字。':event.error==='no-speech'?'没有听清，请再试一次，或直接输入文字。':'语音转文字暂时不可用，可以直接输入文字。';
+    if($('#checkinSpeechSupport'))$('#checkinSpeechSupport').textContent=message;
+  };
+  recognition.onend=()=>{if(checkinSpeech!==state)return;checkinSpeech=null;updateSpeechButtons();};
+  try{recognition.start();updateSpeechButtons(targetId);if($('#checkinSpeechSupport'))$('#checkinSpeechSupport').textContent='正在聆听…识别结果会填入当前问题，也可以点击“停止录音”。';}catch{checkinSpeech=null;updateSpeechButtons();toast('语音转文字暂时无法启动，请直接输入文字。');}
+}
+function collectCheckinResponses(){
+  return CHECKIN_ITEMS.map((item,index)=>{const answer=checkinResponses.get(item.key);return {order:index+1,key:item.key,left:item.left,leftEn:item.leftEn,right:item.right,rightEn:item.rightEn,value:answer.declined?null:answer.value,declined:answer.declined};});
+}
+async function finishMoodCheckin(){
+  if(checkinPhase==='post')return finishPosttest();
+  if(checkinSubmitting)return;
+  if(!auth.isAuthenticated){auth.remember('home');location.hash='login';return;}
+  const missing=CHECKIN_ITEMS.filter(item=>!checkinResponses.has(item.key));
+  if(missing.length){
+    missing.forEach(item=>$(`[data-checkin-row="${item.key}"]`)?.classList.add('has-error'));
+    $(`[data-checkin-row="${missing[0].key}"]`)?.scrollIntoView({behavior:'smooth',block:'center'});
+    toast(`还有 ${missing.length} 项未作答，也可以选“不愿回答”。`);return;
+  }
+  checkinSubmitting=true;updateCheckinProgress();stopCheckinSpeech();
+  const dest=pendingCreation||{type:'editor',mode:'collage',returnTo:'home'},sessionId=id(),now=Date.now();
+  const responses=collectCheckinResponses();
+  const notes={intention:$('#checkinIntention').value.trim(),ideas:$('#checkinIdeas').value.trim(),context:$('#checkinContext').value.trim()};
+  const session={
+    id:sessionId,sessionId,schema:'mellow-emotional-checkin',version:1,createdAt:now,updatedAt:now,status:'pretest-completed',projectId:null,artworkId:null,scaleVersion:SCALE_VERSION,
+    scale:SCALE_META,instruction:SCALE_INSTRUCTION,
+    responses,notes,
+    pretest:{status:'completed',completedAt:now,scale:SCALE_META,instruction:SCALE_INSTRUCTION,responses,scores:computeScores(responses),notes},
+    destination:{type:dest.type||'editor',mode:dest.mode||null,guided:Boolean(dest.guided),paper:dest.paper||null,family:dest.family||null}
+  };
+  try{await putSession(session);}catch{checkinSubmitting=false;updateCheckinProgress();if($('#checkinProgress'))$('#checkinProgress').textContent='保存未完成，请再试一次。';toast('这次前测暂时无法保存，请检查浏览器存储权限后重试。');return;}
+  pendingSession=session;pendingCreation=null;
+  if(dest.type==='paper-library'){await navigate('home');showPaperLibrary(dest.family||'曼陀罗');return;}
+  await enterEditor(dest.mode||'collage',null,Boolean(dest.guided),dest.paper||null);
+}
+async function getOrCreateCurrentSession(){
+  if(currentSession&&currentSession.sessionId===currentSessionId)return currentSession;
+  if(currentSessionId){const stored=await getSession(currentSessionId);if(stored){currentSession=normalizeSession(stored);return currentSession;}}
+  const now=Date.now(),sessionId=currentSessionId||id();currentSessionId=sessionId;
+  currentSession={id:sessionId,sessionId,schema:'mellow-emotional-checkin',version:1,createdAt:now,updatedAt:now,status:'in-progress',projectId,artworkId:projectId,scaleVersion:SCALE_VERSION,legacy:true,scale:null,instruction:null,responses:null,notes:null,pretest:null,posttest:null};
+  await putSession(currentSession);dirty=true;await saveProject();return currentSession;
+}
+async function shouldOfferPosttest(){
+  if(!canvas||collabRoomId||document.body.classList.contains('collab-mode'))return false;
+  try{const session=await getOrCreateCurrentSession();return !['completed','skipped'].includes(session.posttest?.status);}catch{return false;}
+}
+function resumeEditor(){
+  $('#siteHeader').hidden=true;$('#main').hidden=true;$('#editor').hidden=false;document.body.classList.add('editing');$$('.page').forEach(x=>x.hidden=true);requestAnimationFrame(fitCanvas);location.hash='studio';document.dispatchEvent(new CustomEvent('mellow:page',{detail:'studio'}));
+}
+async function continueAfterPosttest(){
+  const action=pendingPostAction||{type:'exit',page:'home'};pendingPostAction=null;
+  if(action.type==='export'){resumeEditor();exportDialog();return;}
+  await navigate(action.page||'home');
+}
+async function beginPosttest(action){
+  pendingPostAction=action;await saveProject();configureCheckinPhase('post');resetCheckinForm();await navigate('posttest');
+}
+async function requestExportWithPosttest(){
+  if(await shouldOfferPosttest())await beginPosttest({type:'export'});else exportDialog();
+}
+async function finishPosttest(){
+  if(checkinSubmitting)return;
+  const missing=CHECKIN_ITEMS.filter(item=>!checkinResponses.has(item.key));
+  if(missing.length){missing.forEach(item=>$(`[data-checkin-row="${item.key}"]`)?.classList.add('has-error'));$(`[data-checkin-row="${missing[0].key}"]`)?.scrollIntoView({behavior:'smooth',block:'center'});toast(`还有 ${missing.length} 项未作答，也可以选“不愿回答”。`);return;}
+  checkinSubmitting=true;updateCheckinProgress();stopCheckinSpeech();
+  try{
+    const session=await getOrCreateCurrentSession(),now=Date.now();
+    const responses=collectCheckinResponses();
+    const reflections={finalWork:$('#checkinIntention').value.trim(),experience:$('#checkinIdeas').value.trim(),alignment:$('#checkinContext').value.trim()};
+    session.posttest={status:'completed',completedAt:now,scale:SCALE_META,instruction:SCALE_INSTRUCTION,responses,scores:computeScores(responses),reflections};
+    session.projectId=projectId;session.artworkId=projectId;session.updatedAt=now;session.status='completed';await putSession(session);currentSession=session;dirty=true;await saveProject();
+  }catch{checkinSubmitting=false;updateCheckinProgress();toast('后测暂时无法保存。你可以重试，也可以选择稍后填写或跳过。');return;}
+  toast('后测与文字反思已保存，并同步到心情日志。');await continueAfterPosttest();
+}
+async function deferPosttest(){
+  stopCheckinSpeech();
+  try{if(currentSession){currentSession.posttestDeferredAt=Date.now();currentSession.updatedAt=Date.now();await putSession(currentSession);}}catch{}
+  await continueAfterPosttest();
+}
+async function skipPosttest(){
+  stopCheckinSpeech();
+  try{const session=await getOrCreateCurrentSession(),now=Date.now();session.posttest={...(session.posttest||{}),status:'skipped',skippedAt:now};session.updatedAt=now;await putSession(session);currentSession=session;}catch{}
+  await continueAfterPosttest();
+}
+$('#checkinScale').addEventListener('change',event=>{
+  const input=event.target.closest('input[data-checkin-item]');if(!input)return;
+  const declined=input.value==='declined';
+  checkinResponses.set(input.dataset.checkinItem,{value:declined?null:Number(input.value),declined});
+  input.closest('.checkin-item')?.classList.remove('has-error');updateCheckinProgress();
+});
+$('#emotionalCheckinForm').addEventListener('submit',async event=>{event.preventDefault();try{await finishMoodCheckin();}catch{checkinSubmitting=false;updateCheckinProgress();toast('创作页暂时未能打开，请再试一次。');}});
+function openExistingChoice(project,source='local'){
+  const p=normalizeStoredProject(project);
+  if(!p){toast('这张作品暂时打不开。');return;}
+  pendingOpen={project:p,source};
+  const count=Array.isArray(p.pages)?p.pages.length:1;
+  modal(`<div class="existing-modal"><span class="overline">YOUR LITTLE COLLECTION</span><h2>继续这张作品，还是开始新的？</h2><p>「${esc(p.name||'未命名')}」已经在这里，共 ${count} 页。两种方式都不会删掉原来的内容。</p><div class="existing-progress">${flowProgress(2,'is-modal')}</div><div class="choice-grid"><button type="button" class="choice-card" data-action="existing-continue"><span class="choice-kicker">01 / 继续上次创作</span><strong>接着上次，慢慢画</strong><small>打开原来的画布和分页，从上次停下的地方继续。</small></button><button type="button" class="choice-card" data-action="existing-new"><span class="choice-kicker">02 / 开启新的创作记录</span><strong>从情绪签到开始</strong><small>保留这张作品，另开一份新的创作记录。</small></button></div><div class="button-row"><button class="secondary" data-action="modal-close">先不打开</button></div></div>`);
+}
+async function continueExisting(){
+  const ctx=pendingOpen;pendingOpen=null;pendingSession=null;
+  if(!ctx?.project){toast('这张作品暂时打不开。');return;}
+  const p=ctx.project;
+  closeModal();
+  if(ctx.source==='cloud'){
+    p.id=id();p.updated=Date.now();
+    await putProject(p);
+    location.hash='home';
+    await enterEditor(p.mode||'collage',p);
+    toast('已从云端下载并打开。');
+  }else{
+    await enterEditor(p.mode||'collage',p);
+  }
+}
+function startNewFromExisting(){
+  const ctx=pendingOpen;pendingOpen=null;
+  if(!ctx?.project){toast('这张作品暂时打不开。');return;}
+  const p=ctx.project;
+  startMoodCheckin({type:'editor',mode:p.mode||'collage',paper:validPaper(p.paper)||null});
+}
 
 // 挂到 auth 上让 collab.js 里的 canUndoBy 能判断"房主全撤"
 auth.isOwnerOfCurrentRoom = () => collabIsOwner;
@@ -36,7 +307,7 @@ const id=()=>crypto.randomUUID();const custom=['id','name','kind','originalSrc',
 if(window.fabric){fabric.FabricObject.customProperties=custom;Object.assign(fabric.FabricObject.ownDefaults,{cornerColor:'#ffffff',cornerStrokeColor:'#6b855c',borderColor:'#6b855c',cornerStyle:'circle',cornerSize:10,transparentCorners:false,padding:5,borderScaleFactor:1.2});}
 function modal(html,cls=''){modalEpoch++;$('#modal').className=cls;$('#modalContent').innerHTML=`<div class="modal-inner">${html}</div>`;hydrateIcons($('#modal'));if(!$('#modal').open)$('#modal').showModal();}
 function closeModal(){modalEpoch++;$('#modal').close();cutoutState=null;}
-$('#modal').addEventListener('cancel',()=>{modalEpoch++;cutoutState=null;});
+$('#modal').addEventListener('cancel',()=>{modalEpoch++;cutoutState=null;pendingOpen=null;pendingCreation=null;pendingSession=null;});
 let currentPaper=null;
 let gestureDrag=null;
 const gestureStudio=createGestureStudio({
@@ -122,7 +393,7 @@ function setupTouchNavigation(){const upper=canvas.upperCanvasEl;const touches=n
 let pan={x:0,y:0};function panOffset(){return {...pan};}
 function fitCanvas(){if(!canvas||$('#editor').hidden)return;const box=$('#canvasArea'),pad=window.innerWidth<=650?32:56;const availableW=Math.max(100,box.clientWidth-pad),availableH=Math.max(100,box.clientHeight-pad);baseScale=Math.min(availableW/artW,availableH/artH);const scale=baseScale*userZoom;canvas.setDimensions({width:Math.round(artW*scale),height:Math.round(artH*scale)});canvas.setZoom(scale);$('#paperFrame').style.transform=`translate(${pan.x}px,${pan.y}px)`;$('#zoomLabel').textContent=Math.round(userZoom*100)+'%';canvas.requestRenderAll();}
 function capturePage(){if(!canvas||!pages.length)return;const p=pages[pageIndex];if(!p)return;p.scene=canvas.toObject(custom);p.updated=Date.now();}
-function documentData(){capturePage();const scene=pages[pageIndex]?.scene||(canvas?canvas.toObject(custom):null);return {paper:currentPaper,schema:'mellow-studio',version:2,id:projectId,name:$('#projectName').value||'未命名的美好',width:artW,height:artH,mode:currentMode,scene,pages:pages.map(p=>({id:p.id,scene:p.scene||null,mood:p.mood||null,note:p.note||'',updated:p.updated||Date.now()})),pageIndex,book:bookMeta?{...bookMeta,title:$('#projectName').value||bookMeta.title}:null,updated:Date.now()};}
+function documentData(){capturePage();const scene=pages[pageIndex]?.scene||(canvas?canvas.toObject(custom):null);return {paper:currentPaper,schema:'mellow-studio',version:2,id:projectId,sessionId:currentSessionId||null,name:$('#projectName').value||'未命名的美好',width:artW,height:artH,mode:currentMode,scene,pages:pages.map(p=>({id:p.id,scene:p.scene||null,mood:p.mood||null,note:p.note||'',updated:p.updated||Date.now()})),pageIndex,book:bookMeta?{...bookMeta,title:$('#projectName').value||bookMeta.title}:null,updated:Date.now()};}
 function snapshot(){return JSON.stringify({scene:canvas.toObject(custom),width:artW,height:artH});}
 function record(){if(loading||!canvas)return;const snap=snapshot();if(snap!==history[historyIndex]){history=history.slice(0,historyIndex+1);history.push(snap);if(history.length>35)history.shift();historyIndex=history.length-1;}dirty=true;renderLayers();scheduleSave();updateUndo();}
 let recordTimer;function scheduleRecord(){clearTimeout(recordTimer);recordTimer=setTimeout(record,350);}
@@ -143,6 +414,16 @@ async function saveProject(){
   const revision=saveRevision;
   const data=documentData();
   try{data.thumbnail=canvas.toDataURL({format:'png',multiplier:300/canvas.getWidth()});}catch{data.thumbnail='';}
+  // 把作品快照同步到当前创作记录（session）：刷新后每条记录仍自带作品名/缩略图/模式/时间；
+  // 仅在名称、模式或关联变化时写回，避免每次自动保存都重复写同一条记录。
+  if(currentSession){
+    const prev=currentSession.artwork||{};
+    const changed=!currentSession.artwork||prev.name!==data.name||prev.mode!==data.mode||currentSession.artworkId!==projectId||currentSession.projectId!==projectId;
+    currentSession.artworkId=projectId;currentSession.projectId=projectId;
+    currentSession.artwork={id:projectId,name:data.name,thumbnail:data.thumbnail,mode:data.mode,createdAt:prev.createdAt||data.updated,updatedAt:data.updated};
+    currentSession.updatedAt=Date.now();
+    if(changed) putSession(currentSession).catch(()=>{});
+  }
   saveChain=saveChain.catch(()=>{}).then(()=>putProject(data));
   try{
     await saveChain;
@@ -176,13 +457,13 @@ async function enterEditor(mode='collage',existing=null,guided=false,paper=null)
   if(existing&&!Array.isArray(existing.pages)&&existing.meta&&Array.isArray(existing.meta.pages)){
     existing={...existing,...existing.meta,pages:existing.meta.pages,book:existing.meta.book,pageIndex:existing.meta.pageIndex||0};
   }
-  $('#siteHeader').hidden=true;$('#main').hidden=true;$('#editor').hidden=false;document.body.classList.add('editing');document.body.classList.remove('focus-mode');initCanvas();loading=true;pan={x:0,y:0};userZoom=1;practiceId=guided?mode:null;practiceStep=0;currentMode=mode;currentPaper=validPaper(existing?.paper ?? paper);artW=existing?.width||(currentPaper?800:900);artH=existing?.height||(currentPaper?800:700);projectId=existing?.id||id();$('#projectName').value=existing?.name||(currentPaper?papers[currentPaper.index].n:'')||({collage:'今天的小美好',tangle:'一笔一画，慢慢生长',mandala:'此刻的小花',draw:'今天的颜色',waves:'线条的散步'}[mode]||'我的创作');
+  $('#siteHeader').hidden=true;$('#main').hidden=true;$('#editor').hidden=false;document.body.classList.add('editing');document.body.classList.remove('focus-mode');initCanvas();loading=true;pan={x:0,y:0};userZoom=1;practiceId=guided?mode:null;practiceStep=0;currentMode=mode;currentPaper=validPaper(existing?.paper ?? paper);artW=existing?.width||(currentPaper?800:900);artH=existing?.height||(currentPaper?800:700);projectId=existing?.id||id();const sessionForNew=!existing?pendingSession:null;currentSessionId=existing?.sessionId||sessionForNew?.sessionId||null;currentSession=sessionForNew||null;pendingSession=null;if(sessionForNew){sessionForNew.projectId=projectId;sessionForNew.updatedAt=Date.now();sessionForNew.status='in-progress';sessionForNew.destination={type:'editor',mode,guided:Boolean(guided),paper:currentPaper,family:null};putSession(sessionForNew).catch(()=>{});}$('#projectName').value=existing?.name||(currentPaper?papers[currentPaper.index].n:'')||({collage:'今天的小美好',tangle:'一笔一画，慢慢生长',mandala:'此刻的小花',draw:'今天的颜色',waves:'线条的散步'}[mode]||'我的创作');
   // ---- 手账分页 ----
   pages=handbook.normalizePages(existing);
   pageIndex=Math.max(0,Math.min(pages.length-1,Number(existing?.pageIndex)||0));
   bookMeta=handbook.normalizeBook({...existing,name:$('#projectName').value});
   try{const first=pages[pageIndex]?.scene;if(first){await canvas.loadFromJSON(first);restoreLocks();}else if(existing){canvas.clear();canvas.backgroundColor='#fffdf6';}else await createTemplate(mode);}catch(e){toast('部分素材未能加载，仍然可以继续创作。');}finally{loading=false;}
-  history=[];historyIndex=-1;symmetry=mode==='mandala'?'radial':'none';eraser=false;brushSize=mode==='tangle'?2.5:4;activeTool=mode==='collage'?'select':'draw';record();renderPanel();setDrawingState();renderPracticeBanner();renderPageStrip();renderMoodChip();$('.editor-layout').classList.remove('panel-open','show-layers');requestAnimationFrame(fitCanvas);window.location.hash='studio';document.dispatchEvent(new CustomEvent('mellow:page',{detail:'studio'}));}
+  history=[];historyIndex=-1;symmetry=mode==='mandala'?'radial':'none';eraser=false;brushSize=mode==='tangle'?2.5:4;activeTool=mode==='collage'?'select':'draw';record();renderPanel();setDrawingState();renderPracticeBanner();renderPageStrip();renderMoodChip();const ef=$('#editorFlowProgress');if(ef)ef.innerHTML=flowProgress(2,'is-compact');$('.editor-layout').classList.remove('panel-open','show-layers');requestAnimationFrame(fitCanvas);window.location.hash='studio';document.dispatchEvent(new CustomEvent('mellow:page',{detail:'studio'}));}
 // ============================================================================
 // 电子手账：分页 / 心情 / 翻书
 // ============================================================================
@@ -289,10 +570,12 @@ async function previewBook(){
 
 async function navigate(page){
   if(page==='collab')return; // collab 不走普通 navigate，由 hashchange 单独处理
-  if(page==='journal'&&!auth.isAuthenticated){location.hash='login';return;}
+  if(!['checkin','posttest'].includes(page))stopCheckinSpeech();
+  if((page==='journal'||page==='checkin'||page==='posttest')&&!auth.isAuthenticated){location.hash='login';return;}
   if(auth.guard(page))return;
   if(page==='studio')return;
   if((page==='login'||page==='register')&&auth.isAuthenticated)page=auth.takeNext()||'home';
+  if(!$('#editor').hidden&&!['checkin','posttest','studio','login','register'].includes(page)&&await shouldOfferPosttest()){await beginPosttest({type:'exit',page});return;}
   if(canvas&&dirty)await saveProject();
   document.body.classList.remove('editing','focus-mode');$('#editor').hidden=true;
   // 协同状态清理
@@ -300,13 +583,15 @@ async function navigate(page){
   collabRoomId = null; collabIsOwner = false;
   $('#collabBar')?.remove();
   $('#siteHeader').hidden=false;$('#main').hidden=false;
-  const section=page==='register'?'login':page;
+  const section=page==='register'?'login':page==='posttest'?'checkin':page;
   $$('.page').forEach(x=>x.hidden=x.id!==section);
   $$('[data-page]').forEach(x=>{x.classList.toggle('active',x.dataset.page===page);if(x.dataset.page===page)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});
   document.dispatchEvent(new CustomEvent('mellow:page',{detail:page}));
   if(page==='gallery')await renderGallery();
-  if(page==='journal')await renderJournal();
+  if(page==='journal'){const jp=$('#journalFlowProgress');if(jp)jp.innerHTML=flowProgress(3);await renderJournal();}
   if(page==='practice')renderExercises();
+  if(page==='checkin'){const cp=$('#checkinFlowProgress');if(cp)cp.innerHTML=flowProgress(1);}
+  if(page==='posttest'){const cp=$('#checkinFlowProgress');if(cp)cp.innerHTML=flowProgress(3);}
   window.scrollTo(0,0);
   if(location.hash!=='#'+page)location.hash=page;
 }
@@ -328,7 +613,7 @@ window.addEventListener('hashchange',async ()=>{
     return;
   }
   if(p==='main'){document.querySelector('#main').focus();return;}
-  if(['home','gallery','practice','journal','login','register'].includes(p))navigate(p);
+  if(['home','gallery','practice','journal','checkin','posttest','login','register'].includes(p))navigate(p);
   else if(p==='studio'){
     if(canvas){$('#siteHeader').hidden=true;$('#main').hidden=true;$('#editor').hidden=false;document.body.classList.add('editing');$$('.page').forEach(x=>x.hidden=true);requestAnimationFrame(fitCanvas);}
     else navigate(auth.isAuthenticated?'home':'login');
@@ -548,42 +833,175 @@ async function renderGallery(){
   await renderLocalGallery();
 }
 
-// 心情日志：把所有带心情或心情文字的页，按时间倒序排成时间线
+// 心情日志：左右双栏 -- 左栏作品卡片（时间倒序），右栏选中作品的情绪数据 + 情绪趋势折线图
+const JOURNAL_MODE_LABELS={collage:'拼贴',mandala:'曼陀罗',tangle:'缠绕画',photo:'照片'};
+const JOURNAL_DIM_COLORS={pre:'#a98bd0',post:'#8fb89a'}; // 前测淡紫 / 后测鼠尾草绿，仅区分两次测量，不评价好坏
+let journalState=null;
+function journalModeLabel(mode){return JOURNAL_MODE_LABELS[mode]||mode||'创作';}
+// ---- 周筛选：以周一为一周起点（本地时区），key = 周一日期 yyyy-mm-dd ----
+function journalWeekStart(ts){const d=new Date(ts);d.setHours(0,0,0,0);const day=d.getDay();const diff=day===0?6:day-1;d.setDate(d.getDate()-diff);return d;}
+function journalWeekKey(ts){if(!ts)return '';return journalWeekStart(ts).toISOString().slice(0,10);}
+function journalWeekLabel(key){if(!key)return '全部记录';const mon=new Date(key+'T00:00:00');const sun=new Date(mon);sun.setDate(mon.getDate()+6);const f=d=>`${d.getMonth()+1}月${d.getDate()}日`;return `${f(mon)}–${f(sun)}`;}
+function buildJournalArtworks(projects,sessions){
+  const out=[];
+  projects.forEach(p=>{
+    const session=sessions.find(s=>s.projectId===p.id)||(p.sessionId?sessions.find(s=>s.sessionId===p.sessionId):null);
+    const ns=session?normalizeSession(session,p):null;
+    const pages=Array.isArray(p.pages)&&p.pages.length?p.pages:[{mood:null,note:'',updated:p.updated}];
+    const latest=[...pages].sort((a,b)=>(Number(b?.updated)||0)-(Number(a?.updated)||0))[0]||{};
+    const mood=handbook.moodOf(latest?.mood?.key)||null;
+    const latestNote=String(latest?.note||'').trim();
+    const refs=ns?.posttest?.reflections||{},preNotes=ns?.pretest?.notes||{};
+    const summary=String(refs.experience||'').trim()||String(refs.finalWork||'').trim()||String(preNotes.intention||'').trim()||latestNote||'这一刻没有写字，只留下了画面。';
+    const times=[Number(p.updated)||0,Number(ns?.updatedAt)||0,Number(latest?.updated)||0,Number(ns?.posttest?.completedAt)||0,Number(ns?.pretest?.completedAt)||0];
+    const time=times.length?Math.max(...times):0;
+    const hasAssessment=!!(ns?.pretest?.responses?.length||ns?.posttest?.responses?.length);
+    out.push({project:p,session:ns,time,mood,summary,latestNote,hasAssessment,modeLabel:journalModeLabel(p.mode),weekKey:journalWeekKey(time)});
+  });
+  out.sort((a,b)=>(b.time-a.time)||String(a.project.id).localeCompare(String(b.project.id)));
+  return out;
+}
+// 给每件作品分配全局创作序号（按时间正序：第1次、第2次…），筛选后仍保留原序号
+function assignJournalSeq(artworks){
+  const asc=[...artworks].sort((a,b)=>(a.time-b.time)||String(a.project.id).localeCompare(String(b.project.id)));
+  asc.forEach((a,i)=>{a.seq=i+1;});
+  return asc;
+}
+function journalWeekOptions(asc){
+  const seen=new Map();
+  asc.forEach(a=>{if(a.weekKey&&!seen.has(a.weekKey))seen.set(a.weekKey,a.time);});
+  return [...seen.entries()].sort((a,b)=>b[1]-a[1]).map(([k])=>({key:k,label:journalWeekLabel(k)}));
+}
+function journalFiltered(){
+  if(!journalState)return{cards:[],points:[]};
+  const {artworks,asc,chartWeek}=journalState;
+  if(!chartWeek||chartWeek==='all')return{cards:artworks,points:asc};
+  return{cards:artworks.filter(a=>a.weekKey===chartWeek),points:asc.filter(a=>a.weekKey===chartWeek)};
+}
+function renderJournalCards(){
+  const list=$('#journalList');if(!list||!journalState)return;
+  const cards=journalFiltered().cards,selectedId=journalState.selectedId;
+  if(!cards.length){list.innerHTML='<div class="empty-state"><span>☁️</span><h2>这段时间还没有作品。</h2><p>完成一次创作后，它会出现在这里。</p><a class="primary" href="#gallery">去创作 →</a></div>';return;}
+  list.innerHTML=cards.map(a=>{
+    const p=a.project,sel=p.id===selectedId,mood=a.mood;
+    const sum=a.summary.length>64?a.summary.slice(0,64)+'…':a.summary;
+    return `<button class="journal-card ${sel?'is-selected':''}" data-action="journal-select" data-id="${p.id}" style="--mood-bg:${mood?mood.color:'#f7f1ea'};--mood-ink:${mood?mood.ink:'#7b6a5f'}"><span class="journal-card-thumb">${p.thumbnail?`<img src="${p.thumbnail}" alt="">`:icon('image')}</span><span class="journal-card-body"><span class="journal-card-title">${esc(p.name||'未命名作品')}</span><span class="journal-card-meta">${a.time?new Date(a.time).toLocaleDateString('zh-CN',{month:'short',day:'numeric'}):''} · ${esc(a.modeLabel)}</span><span class="journal-card-summary">${esc(sum)}</span>${mood?`<span class="journal-card-mood">${mood.emoji} ${esc(mood.label)}</span>`:''}</span></button>`;
+  }).join('');
+}
+function renderJournalDetail(){
+  const detail=$('#journalDetail');if(!detail||!journalState)return;
+  const a=journalState.artworks.find(x=>x.project.id===journalState.selectedId);
+  if(!a){detail.innerHTML='<div class="empty-state jd-empty-state"><p>选择左侧一件作品，查看它的情绪数据。</p></div>';return;}
+  const p=a.project,s=a.session,pre=s?.pretest,post=s?.posttest;
+  const date=a.time?new Date(a.time).toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric',weekday:'long'}):'';
+  const dimRows=DIMENSIONS.map(d=>{
+    const pr=pre?.scores?.[d.key],po=post?.scores?.[d.key];
+    const preV=pr?.recorded?pr.value:null,postV=po?.recorded?po.value:null;
+    const ch=(preV!=null&&postV!=null)?Math.round((postV-preV)*10)/10:null;
+    const cell=v=>v==null?'<span class="muted">未记录</span>':`<strong>${v}</strong>`;
+    const chCell=ch==null?'<span class="muted">未记录</span>':`<span class="jd-change">${ch>0?'+':''}${ch}</span>`;
+    return `<tr><td><span class="jd-dim">${esc(d.label)}</span><small>${esc(d.en)}</small></td><td>${cell(preV)}</td><td>${cell(postV)}</td><td>${chCell}</td></tr>`;
+  }).join('');
+  const noteRow=(label,val)=>{const t=String(val||'').trim();return `<p class="jd-note ${t?'':'muted'}"><strong>${label}</strong>${t?esc(t):'未记录'}</p>`;};
+  const preNotes=pre?.notes||{},refs=post?.reflections||{};
+  detail.innerHTML=`<div class="jd-section jd-assessment"><div class="jd-head"><h3>情绪测评结果</h3><button class="secondary jd-open" data-action="open-project" data-id="${p.id}">打开这件作品 →</button></div><p class="jd-sub">${esc(p.name||'未命名作品')} · ${date} · ${esc(a.modeLabel)}</p><div class="jd-table-wrap"><table class="jd-table"><thead><tr><th>维度</th><th>前测</th><th>后测</th><th>变化</th></tr></thead><tbody>${dimRows}</tbody></table></div>${!a.hasAssessment?'<p class="jd-empty muted">这件作品没有情绪测评记录，相关数据标记为“未记录”。</p>':''}</div><div class="jd-section jd-words"><h3>创作前后的话</h3><div class="jd-words-grid"><div class="jd-words-col"><h4>创作前</h4>${noteRow('最初想创作',preNotes.intention)}${noteRow('最初的创作思路',preNotes.ideas)}${noteRow('当时的创作情境',preNotes.context)}</div><div class="jd-words-col"><h4>创作后</h4>${noteRow('今天最终创作了什么',refs.finalWork)}${noteRow('创作过程中的感受和体验',refs.experience)}${noteRow('与最初意图是否一致及原因',refs.alignment)}${a.latestNote?noteRow('手账页面笔记',a.latestNote):''}</div></div></div><div class="jd-section jd-chart"><h3>个人长期情绪变化</h3><div id="journalChart"></div></div>`;
+  renderJournalChart();
+}
+// ---- SVG 折线图：横轴=创作次数（第N次，正序），纵轴=0–5 维度得分，缺失为断点不补零 ----
+function buildChartSvg(points,dim,highlightId){
+  const W=640,H=280,ML=42,MR=18,MT=18,MB=40;
+  const plotW=W-ML-MR,plotH=H-MT-MB,n=points.length;
+  const yOf=v=>MT+(1-v/5)*plotH;
+  const xOf=i=>ML+(i+0.5)*(plotW/Math.max(n,1));
+  let grid='';
+  for(let v=0;v<=5;v++){const y=yOf(v);grid+=`<line x1="${ML}" y1="${y}" x2="${W-MR}" y2="${y}" class="jd-grid"/>`;grid+=`<text x="${ML-8}" y="${y+3}" text-anchor="end" class="jd-axis">${v}</text>`;}
+  let xlabels='';
+  const skip=n>10?2:1;
+  points.forEach((pt,i)=>{if(i%skip===0){xlabels+=`<text x="${xOf(i)}" y="${H-MB+18}" text-anchor="middle" class="jd-axis">第${pt.seq}次</text>`;}});
+  let hline='';
+  const hi=points.findIndex(p=>p.project.id===highlightId);
+  if(hi>=0){const x=xOf(hi);hline=`<line x1="${x}" y1="${MT}" x2="${x}" y2="${MT+plotH}" class="jd-hi-line"/>`;}
+  const mkPath=key=>{
+    const coords=[];
+    points.forEach((pt,i)=>{const sc=pt.session?.[key]?.scores?.[dim.key];const val=sc?.recorded?sc.value:null;if(val!=null)coords.push([xOf(i),yOf(val),i]);});
+    let d='';
+    for(let k=0;k<coords.length;k++){
+      const [x,y]=coords[k];
+      const contiguous=k>0&&coords[k][2]-coords[k-1][2]===1;
+      d+=(contiguous?'L':'M')+x.toFixed(1)+','+y.toFixed(1);
+    }
+    return d;
+  };
+  let dots='';
+  points.forEach((pt,i)=>{
+    const pre=pt.session?.pretest?.scores?.[dim.key],post=pt.session?.posttest?.scores?.[dim.key];
+    const hl=pt.project.id===highlightId;
+    if(pre?.recorded)dots+=`<circle cx="${xOf(i)}" cy="${yOf(pre.value)}" r="${hl?6:4}" class="jd-dot jd-dot-pre ${hl?'is-hi':''}" data-point="${pt.project.id}"/>`;
+    if(post?.recorded)dots+=`<circle cx="${xOf(i)}" cy="${yOf(post.value)}" r="${hl?6:4}" class="jd-dot jd-dot-post ${hl?'is-hi':''}" data-point="${pt.project.id}"/>`;
+  });
+  return `<svg class="jd-chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(dim.label)}情绪趋势图">${grid}${xlabels}${hline}<path d="${mkPath('pretest')}" class="jd-line jd-line-pre" fill="none"/><path d="${mkPath('posttest')}" class="jd-line jd-line-post" fill="none"/>${dots}</svg>`;
+}
+function showChartTip(target){
+  const id=target.getAttribute('data-point');
+  const a=journalState?.artworks?.find(x=>x.project.id===id);
+  const tip=$('#journalChartTip'),wrap=$('#journalChart');
+  if(!a||!tip||!wrap)return;
+  const dim=DIMENSIONS.find(d=>d.key===journalState.chartDim)||DIMENSIONS[1];
+  const pre=a.session?.pretest?.scores?.[dim.key],post=a.session?.posttest?.scores?.[dim.key];
+  const preV=pre?.recorded?pre.value:null,postV=post?.recorded?post.value:null;
+  const ch=(preV!=null&&postV!=null)?Math.round((postV-preV)*10)/10:null;
+  const date=a.time?new Date(a.time).toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'}):'';
+  tip.innerHTML=`<strong>${esc(a.project.name||'未命名作品')}</strong><span>${date} · ${esc(a.modeLabel)} · 第${a.seq}次创作</span><span>${esc(dim.label)} 前测：${preV==null?'未记录':preV}　后测：${postV==null?'未记录':postV}</span><span>变化：${ch==null?'未记录':(ch>0?'+':'')+ch}</span>`;
+  tip.hidden=false;
+  const stage=wrap.querySelector('.jd-chart-stage')||wrap;
+  const r=target.getBoundingClientRect(),sr=stage.getBoundingClientRect();
+  let left=r.left-sr.left+r.width/2;
+  left=Math.max(72,Math.min(left,sr.width-72));
+  tip.style.left=left+'px';
+  tip.style.top=(r.top-sr.top-8)+'px';
+}
+function renderJournalChart(){
+  const wrap=$('#journalChart');if(!wrap||!journalState)return;
+  const dim=DIMENSIONS.find(d=>d.key===journalState.chartDim)||DIMENSIONS[1];
+  const points=journalFiltered().points;
+  const opts=[{key:'all',label:'全部记录'},...journalWeekOptions(journalState.asc)];
+  const curWeek=journalState.chartWeek||'all';
+  const dimsHtml=DIMENSIONS.map(d=>`<button type="button" class="jd-dim-btn ${d.key===dim.key?'is-active':''}" data-action="journal-dim" data-value="${d.key}">${esc(d.label)}<small>${esc(d.en)}</small></button>`).join('');
+  const weekHtml=`<label class="jd-week-label">筛选<select id="journalWeekFilter" class="jd-week-select">${opts.map(o=>`<option value="${o.key}"${o.key===curWeek?' selected':''}>${esc(o.label)}</option>`).join('')}</select></label>`;
+  const legendHtml=`<div class="jd-chart-legend"><span><i class="jd-leg jd-leg-pre"></i>前测</span><span><i class="jd-leg jd-leg-post"></i>后测</span><span class="jd-chart-note">缺失测评以断点呈现，不补零</span></div>`;
+  const chartHtml=points.length?buildChartSvg(points,dim,journalState.selectedId):`<div class="jd-chart-empty">这段时间还没有创作记录。</div>`;
+  wrap.innerHTML=`<div class="jd-chart-controls"><div class="jd-chart-dims">${dimsHtml}</div>${weekHtml}</div><div class="jd-chart-stage">${chartHtml}<div id="journalChartTip" class="jd-chart-tip" hidden></div></div>${legendHtml}`;
+  const svg=wrap.querySelector('.jd-chart-svg');
+  if(svg){svg.querySelectorAll('.jd-dot').forEach(c=>{c.addEventListener('mouseenter',()=>showChartTip(c));c.addEventListener('mouseleave',()=>{const t=$('#journalChartTip');if(t)t.hidden=true;});c.addEventListener('click',e=>{e.stopPropagation();const id=c.getAttribute('data-point');if(id)selectJournalArtwork(id);});});}
+  const sel=$('#journalWeekFilter');if(sel)sel.onchange=e=>setJournalWeek(e.target.value);
+}
+function setJournalDim(key){if(!journalState||!DIMENSIONS.some(d=>d.key===key))return;journalState.chartDim=key;renderJournalChart();}
+function setJournalWeek(key){if(!journalState)return;journalState.chartWeek=key;const cards=journalFiltered().cards;if(!cards.some(a=>a.project.id===journalState.selectedId))journalState.selectedId=cards[0]?.project.id||null;renderJournalCards();renderJournalDetail();}
+function selectJournalArtwork(id){
+  if(!journalState||!journalState.artworks.some(a=>a.project.id===id))return;
+  journalState.selectedId=id;
+  renderJournalCards();
+  renderJournalDetail();
+}
 async function renderJournal(){
   const list=$('#journalList');
   if(!list)return;
   list.setAttribute('aria-busy','true');
   list.innerHTML='<div class="gallery-skeleton" aria-hidden="true"></div>';
   try{
-    const projects=await allProjects();
-    const entries=[];
-    projects.forEach(p=>{
-      const list_=Array.isArray(p.pages)&&p.pages.length?p.pages:[{mood:null,note:'',updated:p.updated}];
-      list_.forEach((pg,i)=>{
-        const mood=handbook.moodOf(pg?.mood?.key);
-        const note=String(pg?.note||'').trim();
-        if(!mood&&!note)return;
-        entries.push({project:p,index:i,mood,note,time:Number(pg?.updated)||Number(p.updated)||0});
-      });
-    });
-    if(!entries.length){
-      list.innerHTML='<div class="empty-state"><span>☁️</span><h2>还没有心情记录。</h2><p>打开一页手账，点一下顶栏的心情胶囊，记下此刻的感受。</p><a class="primary" href="#gallery">回到作品页 →</a></div>';
-      return;
-    }
-    entries.sort((a,b)=>b.time-a.time);
-    let html='';let lastDay='';
-    entries.forEach(e=>{
-      const d=new Date(e.time||Date.now());
-      const day=d.toDateString();
-      if(day!==lastDay){
-        lastDay=day;
-        html+=`<div class="journal-day"><span>${d.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'})}</span></div>`;
-      }
-      html+=`<article class="journal-item" style="--mood-bg:${e.mood?e.mood.color:'#f7f1ea'};--mood-ink:${e.mood?e.mood.ink:'#7b6a5f'}"><button class="journal-thumb" data-action="open-project" data-id="${e.project.id}" aria-label="打开 ${esc(e.project.name)} 第 ${e.index+1} 页">${e.project.thumbnail?`<img src="${e.project.thumbnail}" alt="">`:icon('image')}</button><div class="journal-body"><div class="journal-head"><span class="journal-mood">${e.mood?e.mood.emoji+' '+esc(e.mood.label):'只写了一句'}</span><small>${e.time?d.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}):''}</small></div>${e.note?`<p class="journal-note">${esc(e.note)}</p>`:'<p class="journal-note muted">这一刻没有写字，只留下了画面。</p>'}<small class="journal-src">${esc(e.project.name)} · 第 ${e.index+1} 页</small></div></article>`;
-    });
-    list.innerHTML=html;
+    const [projects,sessions]=await Promise.all([allProjects(),allSessions()]);
+    const artworks=buildJournalArtworks(projects,sessions);
+    const asc=assignJournalSeq(artworks);
+    const prev=journalState||{};
+    const valid=prev.selectedId&&artworks.some(a=>a.project.id===prev.selectedId);
+    journalState={projects,sessions,artworks,asc,selectedId:valid?prev.selectedId:(artworks[0]?.project.id||null),chartDim:prev.chartDim&&DIMENSIONS.some(d=>d.key===prev.chartDim)?prev.chartDim:'calmness',chartWeek:prev.chartWeek||'all'};
+    // 默认筛选若已无对应作品，回退到全部
+    if(journalState.chartWeek!=='all'&&!asc.some(a=>a.weekKey===journalState.chartWeek))journalState.chartWeek='all';
+    renderJournalCards();
+    renderJournalDetail();
   }catch{
     list.innerHTML='<div class="empty-state">暂时读不到心情记录。你仍然可以继续创作。</div>';
+    const d=$('#journalDetail');if(d)d.innerHTML='<div class="empty-state jd-empty-state"><p>暂时读不到数据。</p></div>';
   }finally{
     list.removeAttribute('aria-busy');
   }
@@ -615,13 +1033,13 @@ $('#layerList').addEventListener('click',e=>{if(e.target.closest('button'))retur
 document.addEventListener('input',e=>{const el=e.target,k=el.dataset.input;if(!k)return;const o=canvas?.getActiveObject();if(k==='brush-size'){brushSize=Number(el.value);$('#brushSizeLabel').textContent=brushSize+'px';setDrawingState();}if(k==='brush-opacity'){brushOpacity=Number(el.value);setDrawingState();}if(k==='brush-color'){brushColor=el.value;setDrawingState();}if(k==='text-content'&&o?.kind==='text'){o.set('text',el.value);canvas.requestRenderAll();scheduleRecord();}if(k==='font-size'&&o?.kind==='text'){o.set('fontSize',Number(el.value));$('#fontSizeLabel').textContent=el.value+'px';canvas.requestRenderAll();}if(k==='line-height'&&o?.kind==='text'){o.set('lineHeight',Number(el.value));canvas.requestRenderAll();}if(k==='char-spacing'&&o?.kind==='text'){o.set('charSpacing',Number(el.value));canvas.requestRenderAll();}if(k==='text-color'&&o?.kind==='text'){o.set('fill',el.value);canvas.requestRenderAll();}if(k==='object-opacity'&&o){o.set('opacity',Number(el.value));canvas.requestRenderAll();}if(k==='object-color'&&o){o.set('fill',el.value);canvas.requestRenderAll();}if(k==='layer-name'&&o)o.set('name',el.value);if(k==='paper-color'){canvas.backgroundColor=el.value;canvas.requestRenderAll();}if(k==='ai-prompt'){try{localStorage.setItem('mellow-prompt',el.value);}catch{}}if(k==='style-color'){styles[selectedStyle].colors[Number(el.dataset.index)]=el.value;persistStyles();}if(k==='volume'){const a=audios.get(el.dataset.track);if(a)a.volume=Number(el.value);}});
 document.addEventListener('change',e=>{const el=e.target,k=el.dataset.input;if(!k)return;const o=canvas?.getActiveObject();if(k==='smooth')smooth=el.checked;if(k==='shape-assist')shapeAssist=el.checked;if(k==='pen-only')penOnly=el.checked;if(['smooth','shape-assist','pen-only'].includes(k))setDrawingState();if(k==='font-family'&&o?.kind==='text'){o.set('fontFamily',el.value);canvas.requestRenderAll();}if(k==='canvas-ratio'){[artW,artH]=el.value.split(',').map(Number);pan={x:0,y:0};userZoom=1;fitCanvas();}if(['text-content','font-family','font-size','line-height','char-spacing','text-color','object-opacity','object-color','layer-name','paper-color','canvas-ratio'].includes(k))record();});
 $('#projectName').addEventListener('input',scheduleSave);$('#photoInput').addEventListener('change',e=>{uploadPhotos(e.target.files);e.target.value='';});$('#projectInput').addEventListener('change',e=>{importProject(e.target.files[0]);e.target.value='';});$('#soundTimer').addEventListener('change',e=>{clearTimeout(soundTimer);const min=Number(e.target.value);if(min)soundTimer=setTimeout(()=>{audios.forEach(a=>a.pause());updateSoundState();toast('声音已轻轻停下。');$('#soundTimer').value='0';},min*60000);});
-document.addEventListener('click',async e=>{const tool=e.target.closest('[data-tool]');if(tool){selectTool(tool.dataset.tool);return;}const button=e.target.closest('[data-action]');if(!button||button.disabled)return;const a=button.dataset.action,v=button.dataset.value;if(['new','exercise','paper-start','open-project','import-project'].includes(a)&&!auth.isAuthenticated){auth.remember('gallery');toast('登录后，作品才会留在画室。');location.hash='login';return;}try{
- if(a==='paper-library'){showPaperLibrary('曼陀罗');return;}
+document.addEventListener('click',async e=>{const tool=e.target.closest('[data-tool]');if(tool){selectTool(tool.dataset.tool);return;}const button=e.target.closest('[data-action]');if(!button||button.disabled)return;const a=button.dataset.action,v=button.dataset.value;if(['new','exercise','paper-start','paper-library','mood-checkin','open-project','existing-continue','existing-new','import-project'].includes(a)&&!auth.isAuthenticated){auth.remember('gallery');toast('登录后，作品才会留在画室。');location.hash='login';return;}try{
+ if(a==='paper-library'){startMoodCheckin({type:'paper-library',family:v||'曼陀罗'});return;}
  if(a==='paper-group'){showPaperLibrary(v);return;}
  if(a==='paper-detail'){showPaperDetail(Number(v),0);return;}
  if(a==='paper-variant'){showPaperDetail(Number(button.dataset.index),Number(v));return;}
- if(a==='paper-start'){const paper=validPaper({index:Number(button.dataset.index),variant:Number(v)});if(!paper)return;closeModal();await enterEditor(papers[paper.index].f==='曼陀罗'?'mandala':'tangle',null,false,paper);toast(papers[paper.index].d);return;}
- if(a==='new'){await enterEditor(button.dataset.mode||'collage');return;}if(['home','practice','gallery'].includes(a)){await navigate(a);return;}if(a==='exercise'){await enterEditor(v,null,true);return;}if(a==='open-project'){const p=await getProject(button.dataset.id);if(p)await enterEditor(p.mode,p);return;}if(a==='delete-project'){modal(`<h2>移走这张作品？</h2><p>这会删除此设备上的作品。想保留可编辑版本，可以先打开它并导出工程文件。</p><div class="button-row"><button class="secondary" data-action="modal-close">留下它</button><button class="primary" data-action="delete-project-confirm" data-id="${button.dataset.id}">删除作品</button></div>`);return;}if(a==='delete-project-confirm'){await removeProject(button.dataset.id);closeModal();await renderGallery();return;}if(a==='import-project'){$('#projectInput').click();return;}if(a==='modal-close'){closeModal();return;}if(a==='about'){modal('<h2>这里，是你的慢慢画室。</h2><p>把照片、颜色与一些小小的喜欢放在一起。不需要绘画基础，也不需要每次都完成。</p><p>作品默认保存在此浏览器。导出工程文件可以备份；清理浏览器数据可能移除本地作品。插画、合成音景与旋律为本项目制作。</p><p>慢慢画室是一件创作与日常放松工具。你可以随时跳过引导，只做自己喜欢的事。</p><div class="button-row"><button class="primary" data-action="modal-close">慢慢开始</button></div>');return;}if(a==='desk-reset'){$$('[data-desk]').forEach(el=>{el.style.translate='0px 0px';el.dataset.dx=el.dataset.dy=0;el.style.zIndex='';});localStorage.removeItem('mellow-desk');return;}
+ if(a==='paper-start'){const paper=validPaper({index:Number(button.dataset.index),variant:Number(v)});if(!paper)return;const mode=papers[paper.index].f==='曼陀罗'?'mandala':'tangle';closeModal();if(pendingSession){await enterEditor(mode,null,false,paper);}else{startMoodCheckin({type:'editor',mode,paper});}return;}
+ if(a==='new'){startMoodCheckin({type:'editor',mode:button.dataset.mode||'collage'});return;}if(a==='mood-checkin'){startMoodCheckin({type:'editor',mode:button.dataset.mode||'collage'});return;}if(a==='checkin-speech'){toggleCheckinSpeech(button.dataset.target);return;}if(a==='checkin-cancel'){stopCheckinSpeech();const target=pendingCreation?.returnTo||'home';pendingCreation=null;pendingSession=null;await navigate(target);return;}if(a==='posttest-later'){await deferPosttest();return;}if(a==='posttest-skip'){await skipPosttest();return;}if(a==='existing-continue'){await continueExisting();return;}if(a==='existing-new'){startNewFromExisting();return;}if(['home','practice','gallery'].includes(a)){await navigate(a);return;}if(a==='exercise'){startMoodCheckin({type:'editor',mode:v,guided:true});return;}if(a==='open-project'){const p=await getProject(button.dataset.id);if(p)openExistingChoice(p);return;}if(a==='delete-project'){modal(`<h2>移走这张作品？</h2><p>这会删除此设备上的作品。想保留可编辑版本，可以先打开它并导出工程文件。</p><div class="button-row"><button class="secondary" data-action="modal-close">留下它</button><button class="primary" data-action="delete-project-confirm" data-id="${button.dataset.id}">删除作品</button></div>`);return;}if(a==='delete-project-confirm'){await removeProject(button.dataset.id);closeModal();await renderGallery();return;}if(a==='import-project'){$('#projectInput').click();return;}if(a==='modal-close'){closeModal();pendingOpen=null;pendingCreation=null;pendingSession=null;return;}if(a==='about'){modal('<h2>这里，是你的慢慢画室。</h2><p>把照片、颜色与一些小小的喜欢放在一起。不需要绘画基础，也不需要每次都完成。</p><p>作品默认保存在此浏览器。导出工程文件可以备份；清理浏览器数据可能移除本地作品。插画、合成音景与旋律为本项目制作。</p><p>慢慢画室是一件创作与日常放松工具。你可以随时跳过引导，只做自己喜欢的事。</p><div class="button-row"><button class="primary" data-action="modal-close">慢慢开始</button></div>');return;}if(a==='desk-reset'){$$('[data-desk]').forEach(el=>{el.style.translate='0px 0px';el.dataset.dx=el.dataset.dy=0;el.style.zIndex='';});localStorage.removeItem('mellow-desk');return;}
  if(a==='sound'){$('#soundPanel').hidden=!$('#soundPanel').hidden;renderSounds();return;}if(a==='sound-close'){$('#soundPanel').hidden=true;return;}if(a==='track-play'){await toggleTrack(v);return;}if(a==='sound-stop'){audios.forEach(x=>x.pause());updateSoundState();return;}
  if(a==='close-panel'){$('.editor-layout').classList.remove('panel-open');return;}if(a==='layers'){selectTool('layers');return;}if(a==='focus'){document.body.classList.toggle('focus-mode');$('.editor-layout').classList.remove('panel-open','show-layers');requestAnimationFrame(fitCanvas);return;}if(a==='undo')return await undoRedo(-1);if(a==='redo')return await undoRedo(1);if(a==='zoom-in'){userZoom=Math.min(3,userZoom*1.2);fitCanvas();return;}if(a==='zoom-out'){userZoom=Math.max(.35,userZoom/1.2);fitCanvas();return;}if(a==='fit'){pan={x:0,y:0};userZoom=1;fitCanvas();return;}
  if(a==='photo-upload'){$('#photoInput').click();return;}if(a==='add-text'){addText();selectTool('text');return;}if(a.startsWith('tool-')){selectTool(a.slice(5));return;}if(a==='asset'){await addImage(`assets/art/${button.dataset.src}.png`,{ 'abstract-brush-gradient-transparent':'慢慢标记','cat-brush-mascot':'画笔小猫','sleepy-cat':'午睡小猫','daisy-sprig':'雏菊','sunlit-landscape':'阳光风景'}[button.dataset.src]);return;}if(a==='pattern'){await addImage(patternData(v),'缠绕纹样',{width:260});return;}if(a==='shape'){addShape(v);return;}if(a==='landscape-bg'){const o=await addImage('assets/art/sunlit-landscape.png','风景背景',{left:0,top:0,width:artW});canvas.sendObjectToBack(o);record();return;}if(a==='blank'){modal('<h2>换一张空白纸？</h2><p>当前内容会清空，也可以用撤销恢复。</p><div class="button-row"><button class="secondary" data-action="modal-close">继续这张</button><button class="primary" data-action="blank-confirm">从空白开始</button></div>');return;}if(a==='blank-confirm'){canvas.clear();canvas.backgroundColor='#fffdf6';record();closeModal();return;}
@@ -632,7 +1050,7 @@ document.addEventListener('click',async e=>{const tool=e.target.closest('[data-t
  if(a==='text-color'){brushColor=button.dataset.color;applyToSelected(o=>{if(o.kind==='text')o.set('fill',brushColor);});renderPanel();return;}if(a==='text-bold'){applyToSelected(o=>{if(o.kind==='text')o.set('fontWeight',o.fontWeight==='bold'?'normal':'bold');});return;}if(a==='text-italic'){applyToSelected(o=>{if(o.kind==='text')o.set('fontStyle',o.fontStyle==='italic'?'normal':'italic');});return;}if(a==='text-align'){applyToSelected(o=>{if(o.kind==='text')o.set('textAlign',v);});return;}
  if(a==='cutout'){await openCutout();return;}if(a==='cutout-run'){await runCutout();return;}if(a==='cutout-brush'){if(cutoutState)cutoutState.mode=v;$$('[data-action="cutout-brush"]').forEach(x=>x.classList.toggle('active',x.dataset.value===v));return;}if(a==='cutout-apply'){await applyCutout();return;}if(a==='restore-image'){const o=selectedRequired();if(o?.originalSrc){await o.setSrc(o.originalSrc);o.setCoords();canvas.requestRenderAll();record();}return;}
  if(a==='practice-next'){const p=exercises.find(x=>x.id===practiceId);if(!p)return;if(practiceStep===p.steps.length-1){practiceId=null;toast('已经很好了。可以保存，也可以继续自由创作。');}else practiceStep++;renderPracticeBanner();return;}if(a==='practice-close'){practiceId=null;renderPracticeBanner();return;}
- if(a==='export'){exportDialog();return;}if(a==='export-format'){exportFormat=v;$$('.export-option').forEach(x=>x.classList.toggle('active',x.dataset.value===v));$('#exportImageSettings').hidden=v==='project';$('#exportTransparent').disabled=v!=='png';return;}if(a==='export-confirm'){await performExport();return;}
+ if(a==='export'){await requestExportWithPosttest();return;}if(a==='export-format'){exportFormat=v;$$('.export-option').forEach(x=>x.classList.toggle('active',x.dataset.value===v));$('#exportImageSettings').hidden=v==='project';$('#exportTransparent').disabled=v!=='png';return;}if(a==='export-confirm'){await performExport();return;}
  // -------- 电子手账：分页 / 心情 / 翻书 --------
  if(a==='open-book'){location.hash='book/'+button.dataset.id;return;}
  if(a==='book-preview'){await previewBook();return;}
@@ -656,13 +1074,7 @@ document.addEventListener('click',async e=>{const tool=e.target.closest('[data-t
    try {
      const p = normalizeStoredProject(await cloud.fetchCloudProject(auth, button.dataset.id));
      if (!p) return toast('云端作品没找到。');
-     // 把云端作品下载到本地 IndexedDB 再打开
-     p.id = id();
-     p.updated = Date.now();
-     await putProject(p);
-     location.hash = 'home';
-     await enterEditor(p.mode || 'collage', p);
-     toast('已从云端下载并打开。');
+     openExistingChoice(p,'cloud');
    } catch (e) { toast(e.message || '打不开这张云端作品。'); }
    return;
  }
@@ -697,6 +1109,8 @@ document.addEventListener('click',async e=>{const tool=e.target.closest('[data-t
    } catch (e) { toast(e.message || '同步失败。'); }
    return;
  }
+ if(a==='journal-select'){selectJournalArtwork(button.dataset.id);return;}
+ if(a==='journal-dim'){setJournalDim(v);return;}
  }catch(e){console.error('Mellow action failed:',a,e);toast('这一步没有完成，已有作品还在。请再试一次。');}});
 document.addEventListener('keydown',e=>{if($('#editor').hidden||$('#modal').open||['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)||canvas?.getActiveObject()?.isEditing)return;if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undoRedo(e.shiftKey?1:-1);}if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();$('[data-action="delete"]').click();}if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveProject().then(()=>toast('作品已保存在此设备。'));}});
 $('#canvasArea').addEventListener('dragover',e=>e.preventDefault());$('#canvasArea').addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)uploadPhotos(e.dataTransfer.files);});
@@ -759,11 +1173,11 @@ document.addEventListener('mellow:auth', async e => {
   }
 });
 
-hydrateIcons();paintPattern($('#heroPattern'),'tangle','#96516b');initDesk();renderSounds();
+hydrateIcons();paintPattern($('#heroPattern'),'tangle','#96516b');initDesk();renderSounds();renderCheckinItems();resetCheckinForm();const homeFlow=$('#homeFlowProgress');if(homeFlow)homeFlow.innerHTML=flowProgress(1);
 // 登录后显示好友按钮
 if (auth.isAuthenticated) {
   const f = $('#openFriendsBtn'); if (f) f.hidden = false;
   const c = $('[data-action="create-collab"]'); if (c) c.hidden = false;
 }
-const initialPage=location.hash.slice(1);auth.restore().finally(()=>navigate(['home','practice','gallery','login','register'].includes(initialPage)?initialPage:'home'));
+const initialPage=location.hash.slice(1);auth.restore().finally(()=>navigate(['home','practice','gallery','checkin','login','register'].includes(initialPage)?initialPage:'home'));
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});

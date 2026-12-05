@@ -63,6 +63,24 @@ function handle(result, label) {
   return result.data;
 }
 
+// 按用户名搜索用户（用于发送好友申请）
+export async function searchProfiles(auth, keyword) {
+  requireSession(auth);
+  const client = requireClient();
+  const q = String(keyword || '').trim();
+  if (!q) return [];
+  const data = handle(
+    await client
+      .from('profiles')
+      .select('user_id,username,avatar_url')
+      .ilike('username', `%${q}%`)
+      .neq('user_id', auth.user.id)
+      .limit(10),
+    '搜索用户'
+  );
+  return Array.isArray(data) ? data : [];
+}
+
 // ============================================================================
 // Profiles
 // ============================================================================

@@ -5,7 +5,7 @@
   <meta name="theme-color" content="#fffdfb"><meta name="description" content="把今天，慢慢拼起来。在手机、平板和电脑上拼贴照片、自由绘画、练习缠绕画。照片在本机抠图，作品留在此设备。">
   <meta name="robots" content="noindex, nofollow"><meta property="og:title" content="慢慢画室 · Mellow Studio"><meta property="og:description" content="用拼贴、线条和颜色，留下一点属于自己的时间。"><meta property="og:image" content="https://mellow-studio-manman.s230016112.chatgpt.site/assets/art/abstract-brush-gradient-transparent.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
   <title>慢慢画室 · Mellow Studio</title>
-  <link rel="icon" href="assets/art/abstract-brush-gradient-transparent.png" type="image/png" sizes="1254x1254"><link rel="apple-touch-icon" href="assets/art/abstract-brush-gradient-transparent.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/fonts/wenkai/font.css"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="studio-design.css?v=13"><link rel="stylesheet" href="gesture-studio.css?v=1"><link rel="stylesheet" href="tour.css?v=10"><link rel="stylesheet" href="auth.css?v=2"><link rel="stylesheet" href="cloud.css?v=2"><link rel="stylesheet" href="handbook.css?v=2"><script>document.documentElement.classList.add("motion-ready");</script>
+  <link rel="icon" href="assets/art/abstract-brush-gradient-transparent.png" type="image/png" sizes="1254x1254"><link rel="apple-touch-icon" href="assets/art/abstract-brush-gradient-transparent.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="assets/fonts/wenkai/font.css"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="studio-design.css?v=17"><link rel="stylesheet" href="gesture-studio.css?v=1"><link rel="stylesheet" href="tour.css?v=10"><link rel="stylesheet" href="auth.css?v=2"><link rel="stylesheet" href="cloud.css?v=3"><link rel="stylesheet" href="handbook.css?v=4"><script>document.documentElement.classList.add("motion-ready");</script>
 </head>
 <body>
 <a class="skip-link" href="#main">跳到主要内容</a>
@@ -29,6 +29,33 @@
       <div class="desk-tip"><i data-icon="hand"></i> 这些小东西，可以随心挪一挪 <button data-action="desk-reset" aria-label="重置桌面">↺</button></div>
     </div>
   </div>
+  <section class="flow-section reveal" aria-labelledby="flowHeading">
+    <div class="section-intro">
+      <div><span class="overline">A GENTLE RHYTHM</span><h2 id="flowHeading">一段创作，三个轻轻的步骤。</h2></div>
+      <p class="flow-caption">先照看心情，再拿起笔，最后把感受留下来。</p>
+    </div>
+    <div id="homeFlowProgress"></div>
+    <div class="flow-grid">
+      <article class="flow-card flow-card-mood">
+        <span class="flow-card-no">01</span>
+        <h3>情绪签到</h3>
+        <p>开始之前，用六个小问题看看此刻的状态。每题也可以选择“不愿回答”。</p>
+        <button class="text-button" data-action="mood-checkin" data-mode="collage">从心情开始 <i data-icon="arrow-right"></i></button>
+      </article>
+      <article class="flow-card flow-card-create">
+        <span class="flow-card-no">02</span>
+        <h3>艺术创作</h3>
+        <p>带着这份心情，进入拼贴、绘画或一个慢练习。画布和工具都在原处。</p>
+        <a class="text-button" href="#practice">去慢练习 <i data-icon="arrow-right"></i></a>
+      </article>
+      <article class="flow-card flow-card-reflect">
+        <span class="flow-card-no">03</span>
+        <h3>反思回响</h3>
+        <p>完成一页后，回到心情日志，看看这些日子留下的回声。</p>
+        <a class="text-button" href="#journal">看看日志 <i data-icon="arrow-right"></i></a>
+      </article>
+    </div>
+  </section>
   <section class="ways-section" aria-labelledby="waysHeading">
     <div class="section-intro reveal"><div><span class="overline">FOLLOW YOUR MOOD</span><h2 id="waysHeading">今天，想怎样开始？</h2></div><div class="motion-control"><span>跟着心情，选一个就好。</span><button id="motionToggle" class="motion-toggle" aria-pressed="false">暂停示意动画</button></div></div>
     <div class="start-grid">
@@ -52,7 +79,44 @@
 
 </section>
 <section id="practice" class="page library-page" hidden><div class="page-heading"><span class="overline">A MOMENT TO YOURSELF</span><h1>陪你，慢慢画。</h1><p>选一个小练习，让注意力回到手上的一笔一画。随时可以停下来。</p></div><div id="practiceGrid" class="practice-grid"></div><div class="soft-note">每个练习都可以跳过引导、自由创作。这里没有评分，也不需要交作业。</div></section>
-<section id="gallery" class="page library-page" hidden><div class="page-heading row-heading"><div><span class="overline">YOUR LITTLE COLLECTION</span><h1>留下的，小美好。</h1><p>保存在此浏览器的私人作品。导出工程文件，可以备份或带到其他设备。</p></div><div class="button-row"><button class="secondary" data-action="create-collab" hidden><i data-icon="users"></i> 开一间协同</button><button class="secondary" data-action="import-project"><i data-icon="upload"></i> 导入工程</button><button class="primary" data-action="new" data-mode="collage"><i data-icon="plus"></i> 新的创作</button></div></div><div id="galleryGrid" class="gallery-grid"></div></section><section id="journal" class="page journal-page" hidden><div class="page-heading"><span class="overline">MOOD JOURNAL</span><h1>心情，被记下来了。</h1><p>每一次带心情的创作，都按时间排在这里。想找某个晴天或雨夜，往下翻就好。</p></div><div id="journalList" class="journal-list"></div></section>
+<section id="checkin" class="page checkin-page" hidden aria-labelledby="checkinTitle">
+  <div class="checkin-shell">
+    <div class="checkin-page-head">
+      <span class="overline" id="checkinOverline">EMOTIONAL CHECK-IN</span>
+      <h1 id="checkinTitle">此刻，我感觉……</h1>
+      <p class="checkin-english" lang="en">At this moment, I feel...</p>
+      <p id="checkinDescription">在开始创作前，请根据此刻的真实感受作答。每题 0–5 分，0 更接近左侧描述，5 更接近右侧描述；没有好坏，也可以选择“不愿回答”。</p>
+      <p id="posttestAssurance" class="posttest-assurance" hidden>后测在同一创作中只需完成一次。选择稍后填写或跳过，都不会影响保存、导出和退出。</p>
+      <div id="checkinFlowProgress" class="page-flow"></div>
+    </div>
+    <form id="emotionalCheckinForm" novalidate>
+      <p id="checkinScaleHint" class="sr-only">每题选择一个 0 到 5 的分数，或选择不愿回答。每题没有默认答案。</p>
+      <div id="checkinScale" class="checkin-scale-list" aria-describedby="checkinScaleHint"></div>
+      <section class="checkin-reflections" aria-labelledby="checkinNotesTitle">
+        <div class="checkin-notes-heading"><span class="overline">A FEW OPTIONAL NOTES</span><h2 id="checkinNotesTitle">再留一点创作线索。</h2><p>以下三题选填，可以输入文字，也可以使用语音转文字。</p></div>
+        <div class="checkin-question">
+          <div class="checkin-question-head"><label for="checkinIntention">今天想创作什么？<span>选填</span></label><button type="button" class="speech-button" data-action="checkin-speech" data-target="checkinIntention" aria-pressed="false"><span class="speech-dot" aria-hidden="true"></span><span>语音输入</span></button></div>
+          <textarea id="checkinIntention" rows="3" maxlength="500" placeholder="例如：一张关于周末散步的拼贴"></textarea>
+        </div>
+        <div class="checkin-question">
+          <div class="checkin-question-head"><label for="checkinIdeas">目前有什么创作思路？<span>选填</span></label><button type="button" class="speech-button" data-action="checkin-speech" data-target="checkinIdeas" aria-pressed="false"><span class="speech-dot" aria-hidden="true"></span><span>语音输入</span></button></div>
+          <textarea id="checkinIdeas" rows="4" maxlength="1000" placeholder="颜色、素材、构图，或任何还说不完整的想法"></textarea>
+        </div>
+        <div class="checkin-question">
+          <div class="checkin-question-head"><label for="checkinContext">你正在什么情境下进行创作？<span>选填</span></label><button type="button" class="speech-button" data-action="checkin-speech" data-target="checkinContext" aria-pressed="false"><span class="speech-dot" aria-hidden="true"></span><span>语音输入</span></button></div>
+          <textarea id="checkinContext" rows="3" maxlength="500" placeholder="例如：午休时，在安静的房间里，有十分钟空闲"></textarea>
+        </div>
+        <p id="checkinSpeechSupport" class="checkin-speech-support" role="status"></p>
+      </section>
+      <div class="checkin-form-footer">
+        <div><span id="checkinProgress" role="status" aria-live="polite">已完成 0 / 6 项</span><small>测评与文字记录仅保存在此设备，并会关联到本次创作。</small></div>
+        <div class="button-row"><button type="button" class="secondary" id="checkinCancel" data-action="checkin-cancel">暂时返回</button><button type="button" class="secondary" id="posttestSkip" data-action="posttest-skip" hidden>跳过测评</button><button type="button" class="secondary" id="posttestLater" data-action="posttest-later" hidden>稍后填写</button><button id="checkinSubmit" class="primary" type="submit" disabled>保存并进入创作 →</button></div>
+      </div>
+      <p class="checkin-reference">Short Mood Scale · Wilhelm &amp; Schoebi (2007) · 六点评分形式参考 Kanning (2013)</p>
+    </form>
+  </div>
+</section>
+<section id="gallery" class="page library-page" hidden><div class="page-heading row-heading"><div><span class="overline">YOUR LITTLE COLLECTION</span><h1>留下的，小美好。</h1><p>保存在此浏览器的私人作品。导出工程文件，可以备份或带到其他设备。</p></div><div class="button-row"><button class="secondary" data-action="create-collab" hidden><i data-icon="users"></i> 开一间协同</button><button class="secondary" data-action="import-project"><i data-icon="upload"></i> 导入工程</button><button class="primary" data-action="new" data-mode="collage"><i data-icon="plus"></i> 新的创作</button></div></div><div id="galleryGrid" class="gallery-grid"></div></section><section id="journal" class="page journal-page" hidden><div class="page-heading"><span class="overline">MOOD JOURNAL</span><h1>心情，被记下来了。</h1><p>每一次带心情的创作，都按时间排在这里。想找某个晴天或雨夜，往下翻就好。</p><div id="journalFlowProgress" class="page-flow"></div></div><div class="journal-layout"><aside class="journal-col journal-col-left" aria-label="我的创作日记"><div class="journal-col-head"><h2>我的创作日记</h2><small>按创作时间倒序</small></div><div id="journalList" class="journal-cards"></div></aside><section class="journal-col journal-col-right" aria-label="我的情绪数据"><div class="journal-col-head"><h2>我的情绪数据</h2><small>选中作品的前测 / 后测</small></div><div id="journalDetail" class="journal-detail"></div></section></div></section>
 <section id="login" class="page auth-page" hidden>
   <div class="auth-layout">
     <div class="auth-intro">
@@ -123,7 +187,7 @@
 <section id="book" class="page book-page" hidden aria-label="手账书"></section>
 </main>
 <section id="editor" tabindex="-1" hidden aria-label="创作画室">
-  <header class="editor-header"><button class="icon-button" data-action="home" aria-label="返回桌面"><i data-icon="arrow-left"></i></button><span class="brand-cat" aria-hidden="true"><img src="assets/art/abstract-brush-gradient-transparent.png" alt="" width="1254" height="1254"></span><div class="document-heading"><input id="projectName" value="今天的小美好" aria-label="作品名称" maxlength="60"><span id="saveStatus" role="status">保存在此设备</span><button class="mood-chip" id="moodChip" data-action="open-mood" title="给这一页记一个心情">🫧 记心情</button></div><div class="editor-header-actions"><button class="icon-button" data-action="undo" aria-label="撤销"><i data-icon="undo"></i></button><button class="icon-button" data-action="redo" aria-label="重做"><i data-icon="redo"></i></button><span class="separator"></span><button class="quiet-button" data-action="sound" aria-label="声音"><i data-icon="headphones"></i></button><button class="secondary" data-action="focus" aria-label="专注模式"><i data-icon="maximize"></i><span>专注</span></button><button class="secondary" data-action="book-preview" aria-label="翻书预览"><span>📖 翻书</span></button><button class="primary export-button" data-action="export" aria-label="导出作品"><i data-icon="download"></i><span>导出作品</span></button></div></header>
+  <header class="editor-header"><button class="icon-button" data-action="home" aria-label="返回桌面"><i data-icon="arrow-left"></i></button><span class="brand-cat" aria-hidden="true"><img src="assets/art/abstract-brush-gradient-transparent.png" alt="" width="1254" height="1254"></span><div class="document-heading"><input id="projectName" value="今天的小美好" aria-label="作品名称" maxlength="60"><span id="saveStatus" role="status">保存在此设备</span><button class="mood-chip" id="moodChip" data-action="open-mood" title="给这一页记一个心情">🫧 记心情</button></div><div id="editorFlowProgress" class="editor-flow" aria-label="当前创作阶段"></div><div class="editor-header-actions"><button class="icon-button" data-action="undo" aria-label="撤销"><i data-icon="undo"></i></button><button class="icon-button" data-action="redo" aria-label="重做"><i data-icon="redo"></i></button><span class="separator"></span><button class="quiet-button" data-action="sound" aria-label="声音"><i data-icon="headphones"></i></button><button class="secondary" data-action="focus" aria-label="专注模式"><i data-icon="maximize"></i><span>专注</span></button><button class="secondary" data-action="book-preview" aria-label="翻书预览"><span>📖 翻书</span></button><button class="primary export-button" data-action="export" aria-label="导出作品"><i data-icon="download"></i><span>导出作品</span></button></div></header>
   <div class="editor-layout">
     <aside class="tool-rail" aria-label="创作工具"><button data-tool="select" class="tool active" aria-label="选择与移动"><i data-icon="pointer"></i><span>选择</span></button><button data-tool="draw" class="tool" aria-label="画笔"><i data-icon="pen"></i><span>画笔</span></button><button data-tool="elements" class="tool"><i data-icon="shapes"></i><span>素材</span></button><button data-tool="photo" class="tool"><i data-icon="image"></i><span>照片</span></button><button data-tool="text" class="tool"><i data-icon="type"></i><span>文字</span></button><button data-tool="background" class="tool"><i data-icon="palette"></i><span>纸张</span></button><button data-tool="ai" class="tool"><i data-icon="pen"></i><span>灵感</span></button><button data-tool="gesture" class="tool" aria-label="手势画室"><i data-icon="hand"></i><span>手势</span></button><button data-tool="layers" class="tool mobile-layer"><i data-icon="layers"></i><span>图层</span></button></aside>
     <aside class="tool-panel" id="toolPanel"><div class="panel-heading"><h2 id="panelTitle">随心摆一摆</h2><button class="icon-button close-panel" data-action="close-panel" aria-label="收起工具"><i data-icon="close"></i></button></div><div id="panelContent"></div></aside>
@@ -137,7 +201,7 @@
 <dialog id="infoModal" aria-labelledby="infoTitle"><div class="modal-inner"><h2 id="infoTitle"></h2><div id="infoContent"></div><div class="button-row"><button class="primary" id="infoClose">知道了</button></div></div></dialog>
 <dialog id="modal"><div id="modalContent"></div></dialog><div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="photoInput" accept="image/png,image/jpeg,image/webp,image/heic,image/heif" multiple hidden><input type="file" id="projectInput" accept=".mellow,.json,application/json" hidden>
-<script type="module" src="experience.js?v=11"></script><script src="assets/fabric.min.js"></script><script src="assets/supabase.min.js"></script><script src="supabase-config.local.js"></script><script type="module" src="cloud.js"></script><script type="module" src="friends.js?v=2"></script><script type="module" src="collab.js?v=2"></script><script type="module" src="gallery-cloud.js?v=2"></script><script type="module" src="handbook.js"></script><script type="module" src="app.js?v=16"></script><script type="module" src="login.js?v=3"></script>
+<script type="module" src="experience.js?v=11"></script><script src="assets/fabric.min.js"></script><script src="assets/supabase.min.js"></script><script src="supabase-config.local.js?v=3"></script><script type="module" src="cloud.js"></script><script type="module" src="friends.js?v=3"></script><script type="module" src="collab.js?v=2"></script><script type="module" src="gallery-cloud.js?v=2"></script><script type="module" src="handbook.js"></script><script type="module" src="app.js?v=22"></script><script type="module" src="login.js?v=3"></script>
 <dialog id="studioTour" class="guide-sheet" aria-labelledby="tourTitle"><div class="guide-inner">
 <div class="guide-top"><span class="tour-count"></span><button data-skip>暂时退出</button></div>
 <progress max="5" value="1" aria-label="导览进度"></progress>

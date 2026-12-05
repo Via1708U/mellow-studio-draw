@@ -104,3 +104,10 @@ body.collab-mode .paper-frame{outline:2px dashed #d9a9ba66;outline-offset:4px;bo
   .friend-row{grid-template-columns:36px 1fr auto;gap:8px}
   .friend-row .secondary{display:none}
 }
+
+/* 好友面板：用户名搜索结果 */
+.friend-search-row{display:flex;gap:8px;align-items:center}
+.friend-search-row input{flex:1}
+.friend-search-results{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.friend-search-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid #f2e6ed;border-radius:12px;background:#fffdfb}
+.friend-search-name{font-size:13px;color:#6f5b66;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

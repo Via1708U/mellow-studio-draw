@@ -71,8 +71,8 @@ function renderFriends() {
         <strong>${escapeText(f.username)}</strong>
         <small>${escapeText(f.user_id?.slice(0, 8) || '')}</small>
       </div>
-      <button class="secondary" data-friend-action="open-collab" data-user-id="${escapeText(f.user_id)}">开一间协同 →</button>
-      <button class="icon-button danger" data-friend-action="delete" data-friendship-id="${escapeText(f.friendship_id)}" aria-label="删除好友"><i data-icon="trash"></i></button>
+      <button type="button" class="secondary" data-friend-action="open-collab" data-user-id="${escapeText(f.user_id)}">开一间协同 →</button>
+      <button type="button" class="icon-button danger" data-friend-action="delete" data-friendship-id="${escapeText(f.friendship_id)}" aria-label="删除好友"><i data-icon="trash"></i></button>
     </article>
   `).join('');
 }
@@ -93,10 +93,26 @@ function renderPending() {
         <strong>${escapeText(r.username)}</strong>
         <small>${new Date(r.created_at).toLocaleString('zh-CN')}</small>
       </div>
-      <button class="primary" data-friend-action="accept" data-friendship-id="${escapeText(r.friendship_id)}">同意</button>
-      <button class="secondary" data-friend-action="reject" data-friendship-id="${escapeText(r.friendship_id)}">拒绝</button>
+      <button type="button" class="primary" data-friend-action="accept" data-friendship-id="${escapeText(r.friendship_id)}">同意</button>
+      <button type="button" class="secondary" data-friend-action="reject" data-friendship-id="${escapeText(r.friendship_id)}">拒绝</button>
     </article>
   `).join('');
+}
+
+async function doSearch() {
+  const input = document.querySelector('#friendSearch');
+  const box = document.querySelector('#friendSearchResults');
+  if (!box) return;
+  const q = (input?.value || '').trim();
+  if (!q) { box.innerHTML = '<p class="friend-foot">输入用户名再搜。</p>'; return; }
+  box.innerHTML = '<p class="friend-foot">搜索中…</p>';
+  try {
+    const rows = await cloud.searchProfiles(auth, q);
+    if (!rows.length) { box.innerHTML = '<p class="friend-foot">没有找到这个用户名。</p>'; return; }
+    box.innerHTML = rows.map(u => `<div class="friend-search-item"><span class="friend-search-name">${escapeText(u.username || '未命名')}</span><button type="button" class="primary" data-friend-action="add-friend" data-user-id="${escapeText(u.user_id)}">加为好友</button></div>`).join('');
+  } catch (error) {
+    box.innerHTML = `<p class="friend-foot">${escapeText(error.message || '搜索失败')}</p>`;
+  }
 }
 
 function renderInvite() {
@@ -105,14 +121,22 @@ function renderInvite() {
   const myId = auth.user?.id || '';
   panel.innerHTML = `
     <div class="friend-invite">
+      <label for="friendSearch">搜索用户名加好友</label>
+      <div class="friend-search-row">
+        <input id="friendSearch" placeholder="输入对方昵称，例如 yuxin" maxlength="32">
+        <button type="button" class="secondary" data-friend-action="search">搜索</button>
+      </div>
+      <div id="friendSearchResults" class="friend-search-results"></div>
+    </div>
+    <div class="friend-invite">
       <label for="myCode">你的好友码（对方要把这串粘进邀请面板）</label>
       <input id="myCode" readonly value="${escapeText(myId)}">
-      <button class="secondary" data-friend-action="copy-code">复制好友码</button>
+      <button type="button" class="secondary" data-friend-action="copy-code">复制好友码</button>
     </div>
     <div class="friend-invite">
       <label for="theirCode">粘进对方的好友码</label>
       <input id="theirCode" placeholder="例如 e0a1…abcdef" maxlength="64">
-      <button class="primary" data-friend-action="send-request">发送好友请求</button>
+      <button type="button" class="primary" data-friend-action="send-request">发送好友请求</button>
       <p class="friend-foot">双方都要发送并同意，才会是好友。</p>
     </div>
   `;
@@ -180,6 +204,12 @@ document.addEventListener('click', async (event) => {
       const code = document.querySelector('#myCode')?.value || '';
       await navigator.clipboard.writeText(code);
       toast('好友码已复制。');
+      return;
+    }
+    if (a === 'search') { await doSearch(); return; }
+    if (a === 'add-friend') {
+      await cloud.sendFriendRequest(auth, action.dataset.userId);
+      toast('好友请求已发出，等对方回复。');
       return;
     }
     if (a === 'send-request') {

@@ -255,6 +255,13 @@
 .gallery-open{cursor:pointer}
 .connection-note{padding:12px;border:1px dashed #ddb0b6;border-radius:8px;font-size:12px;line-height:16px;color:#7b6d74;line-height:1.8;margin:16px 0}
 .connection-note strong{display:block;font-size:12px;line-height:16px;color:#7b6d74;margin-bottom:4px}
+.ai-status{display:flex;align-items:center;gap:8px;padding:12px;border:1px solid var(--line);border-radius:8px;font-size:12px;line-height:16px;color:#7b6d74;margin:16px 0}
+.ai-spinner{width:12px;height:12px;flex-shrink:0;border:2px solid #f0d5da;border-top-color:#b0707f;border-radius:50%;animation:ai-spin 800ms linear infinite}
+.ai-result{width:100%;padding:0;background:#fffdfb}
+.ai-result img{width:100%;height:100%;object-fit:contain}
+.ai-hint{display:block;margin-top:8px;font-size:12px;line-height:16px;color:#7b6d74}
+@keyframes ai-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.ai-spinner{animation:none}}
 .welcome-stamp{font:normal 16px/24px var(--sans);color:#7b6d74;text-align:center;margin:16px 0 4px}
 .mobile-panel-scrim{display:none}@keyframes progress{from{transform:translateX(-110%)}to{transform:translateX(400%)}}
 @media(min-width:1500px){.hero{min-height:550px}
