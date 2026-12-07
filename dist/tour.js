@@ -1,3 +1,4 @@
+import {t} from './i18n.js';
 const tour = document.querySelector('#studioTour');
 const settings = document.querySelector('#studioSettings');
 const pref = 'mellow.tour.hidden';
@@ -41,16 +42,17 @@ function highlight() {
 function render() {
   const [page, , title, copy] = steps[index];
   const last = index === steps.length - 1;
-  tour.querySelector('h2').textContent = title;
-  tour.querySelector('p').textContent = copy;
-  tour.querySelector('.tour-count').textContent = '画室导览 · ' + (index + 1) + ' / ' + steps.length;
+  tour.querySelector('h2').textContent = t(title);
+  tour.querySelector('p').textContent = t(copy);
+  tour.querySelector('.tour-count').textContent = t('画室导览 · {n} / {total}', {n: index + 1, total: steps.length});
   tour.querySelector('progress').value = index + 1;
   tour.querySelector('.tour-choice').hidden = !last;
   tour.querySelector('[data-back]').disabled = index === 0;
-  tour.querySelector('[data-next]').textContent = last ? '完成导览' : '下一步 →';
+  tour.querySelector('[data-next]').textContent = last ? t('完成导览') : t('下一步 →');
   move(page);
   highlight();
 }
+document.addEventListener('mellow:langchange', () => { if (tour.open) render(); });
 function start() {
   origin = ['practice','gallery'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
   originalScroll = window.scrollY;

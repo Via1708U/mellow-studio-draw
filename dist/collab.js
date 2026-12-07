@@ -2,6 +2,7 @@
 // 所有 Fabric 事件都带上 author = 当前用户 id，便于撤销过滤。
 import * as cloud from './cloud.js';
 import {auth} from './auth.js?v=2';
+import {t} from './i18n.js';
 
 const PRESERVE_KEYS = ['id','type','name','left','top','width','height','originX','originY','fill','stroke','strokeWidth','opacity','scaleX','scaleY','flipX','flipY','angle','lockX','lockY','selectable','evented','visible','clipPath','pattern','gradient','strokeLineCap','strokeLineJoin','strokeDashArray','strokeDashOffset','rx','ry','path','points','subtype','originalSrc','src','fontFamily','fontSize','fontStyle','fontWeight','text','textAlign','lineHeight','charSpacing','objectCaching','customProperties','kind'];
 
@@ -16,7 +17,7 @@ function currentUser() { return auth.user; }
 
 function requireOnline() {
   if (!cloud.isCloudConfigured() || !auth.isAuthenticated) {
-    toast('协同房间需要登录，且 Supabase 已配置。');
+    toast(t('协同房间需要登录，且 Supabase 已配置。'));
     throw new Error('not-ready');
   }
 }
@@ -76,8 +77,8 @@ class CollabSession {
   async init() {
     requireOnline();
     const snapshotRow = await cloud.getRoom(auth, this.roomId);
-    if (!snapshotRow) throw new Error('房间不存在。');
-    if (snapshotRow.status === 'closed') throw new Error('这个房间已经关闭了。');
+    if (!snapshotRow) throw new Error(t('房间不存在。'));
+    if (snapshotRow.status === 'closed') throw new Error(t('这个房间已经关闭了。'));
 
     // 如果有 snapshot，先加载再补齐增量 events；否则保持画布现状让房主推一份 snapshot
     if (snapshotRow.snapshot && Array.isArray(snapshotRow.snapshot.objects) && snapshotRow.snapshot.objects.length) {
@@ -98,14 +99,14 @@ class CollabSession {
       },
       onRoomUpdate: async (row) => {
         if (row.status === 'closed') {
-          toast('房主关闭了房间。');
+          toast(t('房主关闭了房间。'));
           this.detachFabric();
           document.dispatchEvent(new CustomEvent('mellow:collab-closed'));
         }
         if (row.snapshot && row.snapshot.objects) {
           this.isApplying = true;
           try { await this.canvas.loadFromJSON(row.snapshot); } finally { this.isApplying = false; }
-          toast('房主推送了最新画面。');
+          toast(t('房主推送了最新画面。'));
         }
       },
       onMemberChange: async () => {
@@ -170,7 +171,7 @@ class CollabSession {
       // 被踢或不是成员不允许
     }
     try { await cloud.postEvent(auth, this.roomId, op); } catch (error) {
-      toast(error.message || '协同同步暂时没跟上。');
+      toast(error.message || t('协同同步暂时没跟上。'));
     }
   }
 
@@ -228,7 +229,7 @@ class CollabSession {
         this.canvas?.wrapperEl?.appendChild(el);
         this.cursorMarkers.set(p.name, el);
       }
-      el.textContent = `${p.name}的笔`;
+      el.textContent = t('{name}的笔', {name: p.name});
       el.style.transform = `translate(${p.x}px, ${p.y}px)`;
     }
   }
@@ -268,7 +269,7 @@ async function fabricToClass(json) {
 
 function loadImage(src) {
   return new Promise((resolve, reject) => {
-    fabric.util.loadImage(src, (img) => { if (img) resolve(img); else reject(new Error('图片加载失败')); });
+    fabric.util.loadImage(src, (img) => { if (img) resolve(img); else reject(new Error(t('图片加载失败'))); });
   });
 }
 
@@ -308,7 +309,7 @@ export async function joinRoom({canvas, roomId}) {
   requireOnline();
   // RLS 会强校验"房主 accepted 好友"，加不上会直接 403
   try { await cloud.joinRoom(auth, roomId); } catch (error) {
-    if (/friend/.test(error.message || '')) throw new Error('只能加入房主已通过好友申请的房间。');
+    if (/friend/.test(error.message || '')) throw new Error(t('只能加入房主已通过好友申请的房间。'));
     throw error;
   }
   return startRoom({canvas, roomId, isOwner: false});
@@ -318,7 +319,7 @@ function startRoom({canvas, roomId, isOwner}) {
   const session = new CollabSession({roomId, isOwner, canvas});
   rooms.set(roomId, session);
   session.attachFabric();
-  session.init().catch(err => { toast(err.message || '协同房间没有准备好。'); session.destroy(); });
+  session.init().catch(err => { toast(err.message || t('协同房间没有准备好。')); session.destroy(); });
   return session;
 }
 

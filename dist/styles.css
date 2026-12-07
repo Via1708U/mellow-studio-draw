@@ -412,3 +412,8 @@
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:background-color 300ms var(--ease),color 300ms var(--ease),opacity 300ms var(--ease),transform 500ms var(--ease),box-shadow 500ms var(--ease)}}
 
 html{overflow-x:hidden}
+
+/* 语言切换 */
+.lang-switch{min-width:46px;font-weight:600;letter-spacing:.04em}
+.lang-options{display:flex;gap:8px;margin:6px 0 14px}
+.lang-options .secondary[aria-pressed="true"]{background:#3f3a36;color:#fff;border-color:transparent}

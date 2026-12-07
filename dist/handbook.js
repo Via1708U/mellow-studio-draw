@@ -2,19 +2,20 @@
 // 职责：心情标签定义、把每页 Fabric scene 渲染成图片、书籍（封面 / 目录 / 翻页）展示、导出 PDF 与长图。
 // 依赖全局 fabric（index.html 已加载 assets/fabric.min.js）。
 import {icons} from './icons.js';
+import {t} from './i18n.js';
 
 // ============================================================================
 // 心情预设
 // ============================================================================
 export const MOODS = [
-  {key: 'happy',    label: '开心', emoji: '🌞', color: '#F7DCA0', ink: '#8a6a1f'},
-  {key: 'calm',     label: '平静', emoji: '🌿', color: '#CFE0C6', ink: '#3f5d3a'},
-  {key: 'hopeful',  label: '期待', emoji: '✨', color: '#DBD2F2', ink: '#544a7d'},
-  {key: 'tired',    label: '疲惫', emoji: '🌙', color: '#D7DBE6', ink: '#4a5568'},
-  {key: 'sad',      label: '难过', emoji: '🌧', color: '#BFD3E6', ink: '#33556e'},
-  {key: 'anxious',  label: '焦虑', emoji: '🌀', color: '#EBC9BF', ink: '#7a4335'},
-  {key: 'grateful', label: '感激', emoji: '🫧', color: '#F3DECB', ink: '#7a5637'},
-  {key: 'blank',    label: '放空', emoji: '☁️', color: '#E7E2DA', ink: '#5c564d'}
+  {key: 'happy',    get label() { return t('开心'); }, emoji: '🌞', color: '#F7DCA0', ink: '#8a6a1f'},
+  {key: 'calm',     get label() { return t('平静'); }, emoji: '🌿', color: '#CFE0C6', ink: '#3f5d3a'},
+  {key: 'hopeful',  get label() { return t('期待'); }, emoji: '✨', color: '#DBD2F2', ink: '#544a7d'},
+  {key: 'tired',    get label() { return t('疲惫'); }, emoji: '🌙', color: '#D7DBE6', ink: '#4a5568'},
+  {key: 'sad',      get label() { return t('难过'); }, emoji: '🌧', color: '#BFD3E6', ink: '#33556e'},
+  {key: 'anxious',  get label() { return t('焦虑'); }, emoji: '🌀', color: '#EBC9BF', ink: '#7a4335'},
+  {key: 'grateful', get label() { return t('感激'); }, emoji: '🫧', color: '#F3DECB', ink: '#7a5637'},
+  {key: 'blank',    get label() { return t('放空'); }, emoji: '☁️', color: '#E7E2DA', ink: '#5c564d'}
 ];
 
 export function moodOf(key) {
@@ -50,7 +51,7 @@ function esc(s) {
 // scene → 图片
 // ============================================================================
 export async function renderSceneImage(scene, width, height, multiplier = 2) {
-  if (!globalThis.fabric) throw new Error('画布资源未加载，请刷新重试。');
+  if (!globalThis.fabric) throw new Error(t('画布资源未加载，请刷新重试。'));
   const el = document.createElement('canvas');
   const sc = new fabric.StaticCanvas(el, {
     width, height, backgroundColor: '#fffdf6', renderOnAddRemove: false
@@ -85,7 +86,7 @@ function loadImage(src) {
   return new Promise((resolve, reject) => {
     const im = new Image();
     im.onload = () => resolve(im);
-    im.onerror = () => reject(new Error('页面图片读取失败'));
+    im.onerror = () => reject(new Error(t('页面图片读取失败')));
     im.src = src;
   });
 }
@@ -114,13 +115,13 @@ export async function openBookView(project) {
   if (!host) return;
   const book = normalizeBook(project);
   host.hidden = false;
-  host.innerHTML = '<div class="book-loading"><span class="book-loading-dot"></span>正在装订你的手账…</div>';
+  host.innerHTML = `<div class="book-loading"><span class="book-loading-dot"></span>${t('正在装订你的手账…')}</div>`;
 
   let pages;
   try {
     pages = await buildBookPages(project);
   } catch (error) {
-    host.innerHTML = `<div class="book-empty">${esc(error.message || '手账暂时打不开。')}</div>`;
+    host.innerHTML = `<div class="book-empty">${esc(error.message || t('手账暂时打不开。'))}</div>`;
     return;
   }
 
@@ -129,27 +130,27 @@ export async function openBookView(project) {
   host.innerHTML = `
     <div class="book-view" data-view="cover">
       <header class="book-toolbar">
-        <button class="quiet-button" data-book-action="close"><i data-icon="arrow-left"></i><span>返回</span></button>
+        <button class="quiet-button" data-book-action="close"><i data-icon="arrow-left"></i><span>${t('返回')}</span></button>
         <div class="book-title-mini">${esc(book.title)}</div>
         <div class="book-toolbar-actions">
-          <button class="secondary" data-book-action="export-pdf"><i data-icon="download"></i><span>导出 PDF</span></button>
-          <button class="secondary" data-book-action="export-image"><i data-icon="image"></i><span>导出长图</span></button>
+          <button class="secondary" data-book-action="export-pdf"><i data-icon="download"></i><span>${t('导出 PDF')}</span></button>
+          <button class="secondary" data-book-action="export-image"><i data-icon="image"></i><span>${t('导出长图')}</span></button>
         </div>
       </header>
 
       <div class="book-stage">
-        <section class="book-cover" data-book-action="open" role="button" tabindex="0" aria-label="打开手账">
+        <section class="book-cover" data-book-action="open" role="button" tabindex="0" aria-label="${t('打开手账')}">
           <span class="cover-tape" aria-hidden="true"></span>
           <div class="cover-inner">
             <p class="cover-overline">MY LITTLE JOURNAL</p>
             <h2 class="cover-title">${esc(book.title)}</h2>
-            <p class="cover-subtitle">${esc(book.subtitle || '')}</p>
+            <p class="cover-subtitle">${esc(t(book.subtitle || ''))}</p>
             <div class="cover-meta">
-              <span>${esc(book.author || '慢慢写下的')}</span>
-              <span>${pages.length} 页</span>
+              <span>${esc(book.author || t('慢慢写下的'))}</span>
+              <span>${t('{n} 页', {n: pages.length})}</span>
             </div>
           </div>
-          <span class="cover-hint">轻点打开</span>
+          <span class="cover-hint">${t('轻点打开')}</span>
         </section>
 
         <section class="book-reader" hidden>
@@ -158,14 +159,14 @@ export async function openBookView(project) {
               <img id="flipImage" alt="">
             </div>
             <div class="flip-toc" id="flipToc" hidden>
-              <h3>目录</h3>
+              <h3>${t('目录')}</h3>
               <ol id="tocList"></ol>
             </div>
           </div>
           <nav class="book-nav">
-            <button class="icon-button" data-book-action="prev" aria-label="上一页">←</button>
-            <span class="book-page-indicator" id="bookIndicator">封面</span>
-            <button class="icon-button" data-book-action="next" aria-label="下一页">→</button>
+            <button class="icon-button" data-book-action="prev" aria-label="${t('上一页')}">←</button>
+            <span class="book-page-indicator" id="bookIndicator">${t('封面')}</span>
+            <button class="icon-button" data-book-action="next" aria-label="${t('下一页')}">→</button>
           </nav>
         </section>
       </div>
@@ -192,7 +193,7 @@ function renderToc() {
     return `<li data-book-action="goto" data-index="${p.index}">
       <span class="toc-no">${String(p.index + 1).padStart(2, '0')}</span>
       <span class="toc-mood" style="background:${mood ? mood.color : 'transparent'}">${mood ? mood.emoji : '·'}</span>
-      <span class="toc-text">${esc(p.note || (mood ? mood.label : '还没有写备注'))}</span>
+      <span class="toc-text">${esc(p.note || (mood ? mood.label : t('还没有写备注')))}</span>
     </li>`;
   }).join('');
 }
@@ -201,8 +202,8 @@ function renderIndicator() {
   const el = document.querySelector('#bookIndicator');
   if (!el || !bookState) return;
   const total = bookState.pages.length;
-  if (bookState.view === 'cover') el.textContent = '封面';
-  else if (bookState.view === 'toc') el.textContent = '目录';
+  if (bookState.view === 'cover') el.textContent = t('封面');
+  else if (bookState.view === 'toc') el.textContent = t('目录');
   else el.textContent = `${bookState.view + 1} / ${total}`;
 }
 
@@ -248,7 +249,7 @@ function paintPage(index, animate, dir) {
     toc.hidden = true;
     holder.hidden = false;
     image.src = page.image;
-    image.alt = `第 ${index + 1} 页`;
+    image.alt = t('第 {n} 页', {n: index + 1});
     bookState.view = index;
     renderIndicator();
     holder.dataset.index = String(index);
@@ -304,6 +305,11 @@ export function closeBookView() {
   if (location.hash.startsWith('#book')) location.hash = 'gallery';
 }
 
+document.addEventListener('mellow:langchange', () => {
+  const host = document.querySelector('#book');
+  if (bookState && host && !host.hidden) openBookView(bookState.project);
+});
+
 // ============================================================================
 // 导出
 // ============================================================================
@@ -311,21 +317,21 @@ export function exportBookPDF(state) {
   if (!state) return;
   const {book, pages} = state;
   const win = window.open('', '_blank');
-  if (!win) { alert('浏览器拦截了弹窗，请允许后重试。'); return; }
+  if (!win) { alert(t('浏览器拦截了弹窗，请允许后重试。')); return; }
 
   const cover = `
     <section class="sheet cover-sheet">
       <div class="cover-box">
         <p class="cover-overline">MY LITTLE JOURNAL</p>
         <h1>${esc(book.title)}</h1>
-        <p class="cover-sub">${esc(book.subtitle || '')}</p>
+        <p class="cover-sub">${esc(t(book.subtitle || ''))}</p>
         <p class="cover-meta">${esc(book.author || '')}</p>
       </div>
     </section>`;
 
   const toc = pages.length > 1 ? `
     <section class="sheet toc-sheet">
-      <h2>目录</h2>
+      <h2>${t('目录')}</h2>
       <ol>${pages.map(p => {
         const mood = moodOf(p.mood?.key);
         return `<li><span>${String(p.index + 1).padStart(2, '0')}</span><span>${mood ? mood.emoji + ' ' + mood.label : '—'}</span><span>${esc(p.note || '')}</span></li>`;
@@ -336,7 +342,7 @@ export function exportBookPDF(state) {
     const mood = moodOf(p.mood?.key);
     return `
       <section class="sheet page-sheet">
-        <div class="page-frame"><img src="${p.image}" alt="第 ${p.index + 1} 页"></div>
+        <div class="page-frame"><img src="${p.image}" alt="${t('第 {n} 页', {n: p.index + 1})}"></div>
         <div class="page-caption">
           <span class="caption-no">${String(p.index + 1).padStart(2, '0')}</span>
           ${mood ? `<span class="caption-mood">${mood.emoji} ${esc(mood.label)}</span>` : ''}
@@ -401,7 +407,7 @@ export async function exportLongImage(state) {
   ctx.fillText(book.title, canvas.width / 2, 62);
   ctx.fillStyle = '#a89a86';
   ctx.font = `400 ${18}px "Songti SC", serif`;
-  if (book.subtitle) ctx.fillText(book.subtitle, canvas.width / 2, 92);
+  if (book.subtitle) ctx.fillText(t(book.subtitle), canvas.width / 2, 92);
 
   let y = 118;
   for (const page of pages) {

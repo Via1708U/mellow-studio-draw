@@ -1,9 +1,10 @@
+import {t} from './i18n.js';
 export const papers = [
   {
     "f": "曼陀罗",
-    "n": "花瓣初开",
-    "t": "植物",
-    "d": "在两圈之间画一瓣，再在瓣心添一笔。",
+    get n() { return t('花瓣初开'); },
+    get t() { return t('植物'); },
+    get d() { return t('在两圈之间画一瓣，再在瓣心添一笔。'); },
     "v": [
       "<svg viewBox=\"0 0 200 150\" aria-hidden=\"true\"><g transform=\"translate(100 75)\" stroke=\"#965f74\" stroke-width=\"1.25\" fill=\"#f8dbe0\"><path transform=\"rotate(0.0)\" d=\"M0 -12 Q-23 -35 0 -62 Q23 -35 0 -12Z M0 -24 Q-6 -34 0 -45\"/><path transform=\"rotate(60.0)\" d=\"M0 -12 Q-23 -35 0 -62 Q23 -35 0 -12Z M0 -24 Q-6 -34 0 -45\"/><path transform=\"rotate(120.0)\" d=\"M0 -12 Q-23 -35 0 -62 Q23 -35 0 -12Z M0 -24 Q-6 -34 0 -45\"/><path transform=\"rotate(180.0)\" d=\"M0 -12 Q-23 -35 0 -62 Q23 -35 0 -12Z M0 -24 Q-6 -34 0 -45\"/><path transform=\"rotate(240.0)\" d=\"M0 -12 Q-23 -35 0 -62 Q23 -35 0 -12Z M0 -24 Q-6 -34 0 -45\"/><path transform=\"rotate(300.0)\" d=\"M0 -12 Q-23 -35 0 -62 Q23 -35 0 -12Z M0 -24 Q-6 -34 0 -45\"/><circle r=\"6\"/><circle r=\"2\" fill=\"#965f74\"/></g></svg>",
       "<svg viewBox=\"0 0 200 150\" aria-hidden=\"true\"><g transform=\"translate(100 75)\" stroke=\"#87654f\" stroke-width=\"1.25\" fill=\"#f9e6cb\"><path transform=\"rotate(0.0)\" d=\"M0 -12 Q-23 -35 0 -62 Q23 -35 0 -12Z M0 -24 Q-6 -34 0 -45\"/><path transform=\"rotate(45.0)\" d=\"M0 -12 Q-23 -35 0 -62 Q23 -35 0 -12Z M0 -24 Q-6 -34 0 -45\"/><path transform=\"rotate(90.0)\" d=\"M0 -12 Q-23 -35 0 -62 Q23 -35 0 -12Z M0 -24 Q-6 -34 0 -45\"/><path transform=\"rotate(135.0)\" d=\"M0 -12 Q-23 -35 0 -62 Q23 -35 0 -12Z M0 -24 Q-6 -34 0 -45\"/><path transform=\"rotate(180.0)\" d=\"M0 -12 Q-23 -35 0 -62 Q23 -35 0 -12Z M0 -24 Q-6 -34 0 -45\"/><path transform=\"rotate(225.0)\" d=\"M0 -12 Q-23 -35 0 -62 Q23 -35 0 -12Z M0 -24 Q-6 -34 0 -45\"/><path transform=\"rotate(270.0)\" d=\"M0 -12 Q-23 -35 0 -62 Q23 -35 0 -12Z M0 -24 Q-6 -34 0 -45\"/><path transform=\"rotate(315.0)\" d=\"M0 -12 Q-23 -35 0 -62 Q23 -35 0 -12Z M0 -24 Q-6 -34 0 -45\"/><circle r=\"6\"/><circle r=\"2\" fill=\"#87654f\"/></g></svg>",
@@ -12,9 +13,9 @@ export const papers = [
   },
   {
     "f": "曼陀罗",
-    "n": "银杏折扇",
-    "t": "植物",
-    "d": "先拉一根细柄，再从柄端铺开扇形的叶脉。",
+    get n() { return t('银杏折扇'); },
+    get t() { return t('植物'); },
+    get d() { return t('先拉一根细柄，再从柄端铺开扇形的叶脉。'); },
     "v": [
       "<svg viewBox=\"0 0 200 150\" aria-hidden=\"true\"><g transform=\"translate(100 75)\" stroke=\"#965f74\" stroke-width=\"1.25\" fill=\"#f8dbe0\"><path transform=\"rotate(0.0)\" d=\"M0 -8 L0 -37 M0 -30 Q-12 -36 -20 -51 Q-13 -61 0 -55 Q12 -61 20 -51 Q12 -34 0 -30Z M0 -31 L-12 -52 M0 -31 L12 -52\"/><path transform=\"rotate(60.0)\" d=\"M0 -8 L0 -37 M0 -30 Q-12 -36 -20 -51 Q-13 -61 0 -55 Q12 -61 20 -51 Q12 -34 0 -30Z M0 -31 L-12 -52 M0 -31 L12 -52\"/><path transform=\"rotate(120.0)\" d=\"M0 -8 L0 -37 M0 -30 Q-12 -36 -20 -51 Q-13 -61 0 -55 Q12 -61 20 -51 Q12 -34 0 -30Z M0 -31 L-12 -52 M0 -31 L12 -52\"/><path transform=\"rotate(180.0)\" d=\"M0 -8 L0 -37 M0 -30 Q-12 -36 -20 -51 Q-13 -61 0 -55 Q12 -61 20 -51 Q12 -34 0 -30Z M0 -31 L-12 -52 M0 -31 L12 -52\"/><path transform=\"rotate(240.0)\" d=\"M0 -8 L0 -37 M0 -30 Q-12 -36 -20 -51 Q-13 -61 0 -55 Q12 -61 20 -51 Q12 -34 0 -30Z M0 -31 L-12 -52 M0 -31 L12 -52\"/><path transform=\"rotate(300.0)\" d=\"M0 -8 L0 -37 M0 -30 Q-12 -36 -20 -51 Q-13 -61 0 -55 Q12 -61 20 -51 Q12 -34 0 -30Z M0 -31 L-12 -52 M0 -31 L12 -52\"/><circle r=\"6\"/><circle r=\"2\" fill=\"#965f74\"/></g></svg>",
       "<svg viewBox=\"0 0 200 150\" aria-hidden=\"true\"><g transform=\"translate(100 75)\" stroke=\"#87654f\" stroke-width=\"1.25\" fill=\"#f9e6cb\"><path transform=\"rotate(0.0)\" d=\"M0 -8 L0 -37 M0 -30 Q-12 -36 -20 -51 Q-13 -61 0 -55 Q12 -61 20 -51 Q12 -34 0 -30Z M0 -31 L-12 -52 M0 -31 L12 -52\"/><path transform=\"rotate(45.0)\" d=\"M0 -8 L0 -37 M0 -30 Q-12 -36 -20 -51 Q-13 -61 0 -55 Q12 -61 20 -51 Q12 -34 0 -30Z M0 -31 L-12 -52 M0 -31 L12 -52\"/><path transform=\"rotate(90.0)\" d=\"M0 -8 L0 -37 M0 -30 Q-12 -36 -20 -51 Q-13 -61 0 -55 Q12 -61 20 -51 Q12 -34 0 -30Z M0 -31 L-12 -52 M0 -31 L12 -52\"/><path transform=\"rotate(135.0)\" d=\"M0 -8 L0 -37 M0 -30 Q-12 -36 -20 -51 Q-13 -61 0 -55 Q12 -61 20 -51 Q12 -34 0 -30Z M0 -31 L-12 -52 M0 -31 L12 -52\"/><path transform=\"rotate(180.0)\" d=\"M0 -8 L0 -37 M0 -30 Q-12 -36 -20 -51 Q-13 -61 0 -55 Q12 -61 20 -51 Q12 -34 0 -30Z M0 -31 L-12 -52 M0 -31 L12 -52\"/><path transform=\"rotate(225.0)\" d=\"M0 -8 L0 -37 M0 -30 Q-12 -36 -20 -51 Q-13 -61 0 -55 Q12 -61 20 -51 Q12 -34 0 -30Z M0 -31 L-12 -52 M0 -31 L12 -52\"/><path transform=\"rotate(270.0)\" d=\"M0 -8 L0 -37 M0 -30 Q-12 -36 -20 -51 Q-13 -61 0 -55 Q12 -61 20 -51 Q12 -34 0 -30Z M0 -31 L-12 -52 M0 -31 L12 -52\"/><path transform=\"rotate(315.0)\" d=\"M0 -8 L0 -37 M0 -30 Q-12 -36 -20 -51 Q-13 -61 0 -55 Q12 -61 20 -51 Q12 -34 0 -30Z M0 -31 L-12 -52 M0 -31 L12 -52\"/><circle r=\"6\"/><circle r=\"2\" fill=\"#87654f\"/></g></svg>",
@@ -23,9 +24,9 @@ export const papers = [
   },
   {
     "f": "曼陀罗",
-    "n": "星芒折纸",
-    "t": "几何",
-    "d": "把相邻的尖角连成菱形，留出内圈的小星星。",
+    get n() { return t('星芒折纸'); },
+    get t() { return t('几何'); },
+    get d() { return t('把相邻的尖角连成菱形，留出内圈的小星星。'); },
     "v": [
       "<svg viewBox=\"0 0 200 150\" aria-hidden=\"true\"><g transform=\"translate(100 75)\" stroke=\"#965f74\" stroke-width=\"1.25\" fill=\"#f8dbe0\"><path transform=\"rotate(0.0)\" d=\"M0 -10 L-13 -33 L0 -62 L13 -33Z M0 -62 L0 -23 L13 -33\"/><path transform=\"rotate(60.0)\" d=\"M0 -10 L-13 -33 L0 -62 L13 -33Z M0 -62 L0 -23 L13 -33\"/><path transform=\"rotate(120.0)\" d=\"M0 -10 L-13 -33 L0 -62 L13 -33Z M0 -62 L0 -23 L13 -33\"/><path transform=\"rotate(180.0)\" d=\"M0 -10 L-13 -33 L0 -62 L13 -33Z M0 -62 L0 -23 L13 -33\"/><path transform=\"rotate(240.0)\" d=\"M0 -10 L-13 -33 L0 -62 L13 -33Z M0 -62 L0 -23 L13 -33\"/><path transform=\"rotate(300.0)\" d=\"M0 -10 L-13 -33 L0 -62 L13 -33Z M0 -62 L0 -23 L13 -33\"/><circle r=\"6\"/><circle r=\"2\" fill=\"#965f74\"/></g></svg>",
       "<svg viewBox=\"0 0 200 150\" aria-hidden=\"true\"><g transform=\"translate(100 75)\" stroke=\"#87654f\" stroke-width=\"1.25\" fill=\"#f9e6cb\"><path transform=\"rotate(0.0)\" d=\"M0 -10 L-13 -33 L0 -62 L13 -33Z M0 -62 L0 -23 L13 -33\"/><path transform=\"rotate(45.0)\" d=\"M0 -10 L-13 -33 L0 -62 L13 -33Z M0 -62 L0 -23 L13 -33\"/><path transform=\"rotate(90.0)\" d=\"M0 -10 L-13 -33 L0 -62 L13 -33Z M0 -62 L0 -23 L13 -33\"/><path transform=\"rotate(135.0)\" d=\"M0 -10 L-13 -33 L0 -62 L13 -33Z M0 -62 L0 -23 L13 -33\"/><path transform=\"rotate(180.0)\" d=\"M0 -10 L-13 -33 L0 -62 L13 -33Z M0 -62 L0 -23 L13 -33\"/><path transform=\"rotate(225.0)\" d=\"M0 -10 L-13 -33 L0 -62 L13 -33Z M0 -62 L0 -23 L13 -33\"/><path transform=\"rotate(270.0)\" d=\"M0 -10 L-13 -33 L0 -62 L13 -33Z M0 -62 L0 -23 L13 -33\"/><path transform=\"rotate(315.0)\" d=\"M0 -10 L-13 -33 L0 -62 L13 -33Z M0 -62 L0 -23 L13 -33\"/><circle r=\"6\"/><circle r=\"2\" fill=\"#87654f\"/></g></svg>",
@@ -34,9 +35,9 @@ export const papers = [
   },
   {
     "f": "曼陀罗",
-    "n": "拱窗回廊",
-    "t": "几何",
-    "d": "从一扇尖拱小窗开始，沿窗框再画一道细边。",
+    get n() { return t('拱窗回廊'); },
+    get t() { return t('几何'); },
+    get d() { return t('从一扇尖拱小窗开始，沿窗框再画一道细边。'); },
     "v": [
       "<svg viewBox=\"0 0 200 150\" aria-hidden=\"true\"><g transform=\"translate(100 75)\" stroke=\"#965f74\" stroke-width=\"1.25\" fill=\"#f8dbe0\"><path transform=\"rotate(0.0)\" d=\"M-13 -27 L-13 -42 Q-11 -52 0 -59 Q11 -52 13 -42 L13 -27Z M-8 -29 L-8 -41 Q-6 -49 0 -52 Q6 -49 8 -41 L8 -29Z\"/><path transform=\"rotate(60.0)\" d=\"M-13 -27 L-13 -42 Q-11 -52 0 -59 Q11 -52 13 -42 L13 -27Z M-8 -29 L-8 -41 Q-6 -49 0 -52 Q6 -49 8 -41 L8 -29Z\"/><path transform=\"rotate(120.0)\" d=\"M-13 -27 L-13 -42 Q-11 -52 0 -59 Q11 -52 13 -42 L13 -27Z M-8 -29 L-8 -41 Q-6 -49 0 -52 Q6 -49 8 -41 L8 -29Z\"/><path transform=\"rotate(180.0)\" d=\"M-13 -27 L-13 -42 Q-11 -52 0 -59 Q11 -52 13 -42 L13 -27Z M-8 -29 L-8 -41 Q-6 -49 0 -52 Q6 -49 8 -41 L8 -29Z\"/><path transform=\"rotate(240.0)\" d=\"M-13 -27 L-13 -42 Q-11 -52 0 -59 Q11 -52 13 -42 L13 -27Z M-8 -29 L-8 -41 Q-6 -49 0 -52 Q6 -49 8 -41 L8 -29Z\"/><path transform=\"rotate(300.0)\" d=\"M-13 -27 L-13 -42 Q-11 -52 0 -59 Q11 -52 13 -42 L13 -27Z M-8 -29 L-8 -41 Q-6 -49 0 -52 Q6 -49 8 -41 L8 -29Z\"/><circle r=\"6\"/><circle r=\"2\" fill=\"#965f74\"/></g></svg>",
       "<svg viewBox=\"0 0 200 150\" aria-hidden=\"true\"><g transform=\"translate(100 75)\" stroke=\"#87654f\" stroke-width=\"1.25\" fill=\"#f9e6cb\"><path transform=\"rotate(0.0)\" d=\"M-13 -27 L-13 -42 Q-11 -52 0 -59 Q11 -52 13 -42 L13 -27Z M-8 -29 L-8 -41 Q-6 -49 0 -52 Q6 -49 8 -41 L8 -29Z\"/><path transform=\"rotate(45.0)\" d=\"M-13 -27 L-13 -42 Q-11 -52 0 -59 Q11 -52 13 -42 L13 -27Z M-8 -29 L-8 -41 Q-6 -49 0 -52 Q6 -49 8 -41 L8 -29Z\"/><path transform=\"rotate(90.0)\" d=\"M-13 -27 L-13 -42 Q-11 -52 0 -59 Q11 -52 13 -42 L13 -27Z M-8 -29 L-8 -41 Q-6 -49 0 -52 Q6 -49 8 -41 L8 -29Z\"/><path transform=\"rotate(135.0)\" d=\"M-13 -27 L-13 -42 Q-11 -52 0 -59 Q11 -52 13 -42 L13 -27Z M-8 -29 L-8 -41 Q-6 -49 0 -52 Q6 -49 8 -41 L8 -29Z\"/><path transform=\"rotate(180.0)\" d=\"M-13 -27 L-13 -42 Q-11 -52 0 -59 Q11 -52 13 -42 L13 -27Z M-8 -29 L-8 -41 Q-6 -49 0 -52 Q6 -49 8 -41 L8 -29Z\"/><path transform=\"rotate(225.0)\" d=\"M-13 -27 L-13 -42 Q-11 -52 0 -59 Q11 -52 13 -42 L13 -27Z M-8 -29 L-8 -41 Q-6 -49 0 -52 Q6 -49 8 -41 L8 -29Z\"/><path transform=\"rotate(270.0)\" d=\"M-13 -27 L-13 -42 Q-11 -52 0 -59 Q11 -52 13 -42 L13 -27Z M-8 -29 L-8 -41 Q-6 -49 0 -52 Q6 -49 8 -41 L8 -29Z\"/><path transform=\"rotate(315.0)\" d=\"M-13 -27 L-13 -42 Q-11 -52 0 -59 Q11 -52 13 -42 L13 -27Z M-8 -29 L-8 -41 Q-6 -49 0 -52 Q6 -49 8 -41 L8 -29Z\"/><circle r=\"6\"/><circle r=\"2\" fill=\"#87654f\"/></g></svg>",
@@ -45,9 +46,9 @@ export const papers = [
   },
   {
     "f": "曼陀罗",
-    "n": "月牙环舞",
-    "t": "天象",
-    "d": "用两道方向相同、弯度不同的弧围出一弯月牙。",
+    get n() { return t('月牙环舞'); },
+    get t() { return t('天象'); },
+    get d() { return t('用两道方向相同、弯度不同的弧围出一弯月牙。'); },
     "v": [
       "<svg viewBox=\"0 0 200 150\" aria-hidden=\"true\"><g transform=\"translate(100 75)\" stroke=\"#965f74\" stroke-width=\"1.25\" fill=\"#f8dbe0\"><path transform=\"rotate(0.0)\" d=\"M-13 -34 Q-13 -60 12 -57 Q-4 -48 -13 -34Z M0 -18 Q6 -24 10 -21\"/><path transform=\"rotate(60.0)\" d=\"M-13 -34 Q-13 -60 12 -57 Q-4 -48 -13 -34Z M0 -18 Q6 -24 10 -21\"/><path transform=\"rotate(120.0)\" d=\"M-13 -34 Q-13 -60 12 -57 Q-4 -48 -13 -34Z M0 -18 Q6 -24 10 -21\"/><path transform=\"rotate(180.0)\" d=\"M-13 -34 Q-13 -60 12 -57 Q-4 -48 -13 -34Z M0 -18 Q6 -24 10 -21\"/><path transform=\"rotate(240.0)\" d=\"M-13 -34 Q-13 -60 12 -57 Q-4 -48 -13 -34Z M0 -18 Q6 -24 10 -21\"/><path transform=\"rotate(300.0)\" d=\"M-13 -34 Q-13 -60 12 -57 Q-4 -48 -13 -34Z M0 -18 Q6 -24 10 -21\"/><circle r=\"6\"/><circle r=\"2\" fill=\"#965f74\"/></g></svg>",
       "<svg viewBox=\"0 0 200 150\" aria-hidden=\"true\"><g transform=\"translate(100 75)\" stroke=\"#87654f\" stroke-width=\"1.25\" fill=\"#f9e6cb\"><path transform=\"rotate(0.0)\" d=\"M-13 -34 Q-13 -60 12 -57 Q-4 -48 -13 -34Z M0 -18 Q6 -24 10 -21\"/><path transform=\"rotate(45.0)\" d=\"M-13 -34 Q-13 -60 12 -57 Q-4 -48 -13 -34Z M0 -18 Q6 -24 10 -21\"/><path transform=\"rotate(90.0)\" d=\"M-13 -34 Q-13 -60 12 -57 Q-4 -48 -13 -34Z M0 -18 Q6 -24 10 -21\"/><path transform=\"rotate(135.0)\" d=\"M-13 -34 Q-13 -60 12 -57 Q-4 -48 -13 -34Z M0 -18 Q6 -24 10 -21\"/><path transform=\"rotate(180.0)\" d=\"M-13 -34 Q-13 -60 12 -57 Q-4 -48 -13 -34Z M0 -18 Q6 -24 10 -21\"/><path transform=\"rotate(225.0)\" d=\"M-13 -34 Q-13 -60 12 -57 Q-4 -48 -13 -34Z M0 -18 Q6 -24 10 -21\"/><path transform=\"rotate(270.0)\" d=\"M-13 -34 Q-13 -60 12 -57 Q-4 -48 -13 -34Z M0 -18 Q6 -24 10 -21\"/><path transform=\"rotate(315.0)\" d=\"M-13 -34 Q-13 -60 12 -57 Q-4 -48 -13 -34Z M0 -18 Q6 -24 10 -21\"/><circle r=\"6\"/><circle r=\"2\" fill=\"#87654f\"/></g></svg>",
@@ -56,9 +57,9 @@ export const papers = [
   },
   {
     "f": "曼陀罗",
-    "n": "涟漪水轮",
-    "t": "流线",
-    "d": "让一条弯线向外流动，再在旁边补一条平行的水纹。",
+    get n() { return t('涟漪水轮'); },
+    get t() { return t('流线'); },
+    get d() { return t('让一条弯线向外流动，再在旁边补一条平行的水纹。'); },
     "v": [
       "<svg viewBox=\"0 0 200 150\" aria-hidden=\"true\"><g transform=\"translate(100 75)\" stroke=\"#965f74\" stroke-width=\"1.25\" fill=\"#f8dbe0\"><path transform=\"rotate(0.0)\" d=\"M0 -8 C-19 -24 20 -39 2 -61 M4 -12 C-10 -24 23 -42 8 -59\"/><path transform=\"rotate(60.0)\" d=\"M0 -8 C-19 -24 20 -39 2 -61 M4 -12 C-10 -24 23 -42 8 -59\"/><path transform=\"rotate(120.0)\" d=\"M0 -8 C-19 -24 20 -39 2 -61 M4 -12 C-10 -24 23 -42 8 -59\"/><path transform=\"rotate(180.0)\" d=\"M0 -8 C-19 -24 20 -39 2 -61 M4 -12 C-10 -24 23 -42 8 -59\"/><path transform=\"rotate(240.0)\" d=\"M0 -8 C-19 -24 20 -39 2 -61 M4 -12 C-10 -24 23 -42 8 -59\"/><path transform=\"rotate(300.0)\" d=\"M0 -8 C-19 -24 20 -39 2 -61 M4 -12 C-10 -24 23 -42 8 -59\"/><circle r=\"6\"/><circle r=\"2\" fill=\"#965f74\"/></g></svg>",
       "<svg viewBox=\"0 0 200 150\" aria-hidden=\"true\"><g transform=\"translate(100 75)\" stroke=\"#87654f\" stroke-width=\"1.25\" fill=\"#f9e6cb\"><path transform=\"rotate(0.0)\" d=\"M0 -8 C-19 -24 20 -39 2 -61 M4 -12 C-10 -24 23 -42 8 -59\"/><path transform=\"rotate(45.0)\" d=\"M0 -8 C-19 -24 20 -39 2 -61 M4 -12 C-10 -24 23 -42 8 -59\"/><path transform=\"rotate(90.0)\" d=\"M0 -8 C-19 -24 20 -39 2 -61 M4 -12 C-10 -24 23 -42 8 -59\"/><path transform=\"rotate(135.0)\" d=\"M0 -8 C-19 -24 20 -39 2 -61 M4 -12 C-10 -24 23 -42 8 -59\"/><path transform=\"rotate(180.0)\" d=\"M0 -8 C-19 -24 20 -39 2 -61 M4 -12 C-10 -24 23 -42 8 -59\"/><path transform=\"rotate(225.0)\" d=\"M0 -8 C-19 -24 20 -39 2 -61 M4 -12 C-10 -24 23 -42 8 -59\"/><path transform=\"rotate(270.0)\" d=\"M0 -8 C-19 -24 20 -39 2 -61 M4 -12 C-10 -24 23 -42 8 -59\"/><path transform=\"rotate(315.0)\" d=\"M0 -8 C-19 -24 20 -39 2 -61 M4 -12 C-10 -24 23 -42 8 -59\"/><circle r=\"6\"/><circle r=\"2\" fill=\"#87654f\"/></g></svg>",
@@ -67,9 +68,9 @@ export const papers = [
   },
   {
     "f": "曼陀罗",
-    "n": "种子星盘",
-    "t": "点描",
-    "d": "从一粒小点开始，沿半径把点逐渐画大。",
+    get n() { return t('种子星盘'); },
+    get t() { return t('点描'); },
+    get d() { return t('从一粒小点开始，沿半径把点逐渐画大。'); },
     "v": [
       "<svg viewBox=\"0 0 200 150\" aria-hidden=\"true\"><g transform=\"translate(100 75)\" stroke=\"#965f74\" stroke-width=\"1.25\" fill=\"#f8dbe0\"><path transform=\"rotate(0.0)\" d=\"M0 -17a1 1 0 1 0 .1 0 M0 -26a2 2 0 1 0 .1 0 M0 -39a4 4 0 1 0 .1 0 M0 -54a6 6 0 1 0 .1 0\"/><path transform=\"rotate(60.0)\" d=\"M0 -17a1 1 0 1 0 .1 0 M0 -26a2 2 0 1 0 .1 0 M0 -39a4 4 0 1 0 .1 0 M0 -54a6 6 0 1 0 .1 0\"/><path transform=\"rotate(120.0)\" d=\"M0 -17a1 1 0 1 0 .1 0 M0 -26a2 2 0 1 0 .1 0 M0 -39a4 4 0 1 0 .1 0 M0 -54a6 6 0 1 0 .1 0\"/><path transform=\"rotate(180.0)\" d=\"M0 -17a1 1 0 1 0 .1 0 M0 -26a2 2 0 1 0 .1 0 M0 -39a4 4 0 1 0 .1 0 M0 -54a6 6 0 1 0 .1 0\"/><path transform=\"rotate(240.0)\" d=\"M0 -17a1 1 0 1 0 .1 0 M0 -26a2 2 0 1 0 .1 0 M0 -39a4 4 0 1 0 .1 0 M0 -54a6 6 0 1 0 .1 0\"/><path transform=\"rotate(300.0)\" d=\"M0 -17a1 1 0 1 0 .1 0 M0 -26a2 2 0 1 0 .1 0 M0 -39a4 4 0 1 0 .1 0 M0 -54a6 6 0 1 0 .1 0\"/><circle r=\"6\"/><circle r=\"2\" fill=\"#965f74\"/></g></svg>",
       "<svg viewBox=\"0 0 200 150\" aria-hidden=\"true\"><g transform=\"translate(100 75)\" stroke=\"#87654f\" stroke-width=\"1.25\" fill=\"#f9e6cb\"><path transform=\"rotate(0.0)\" d=\"M0 -17a1 1 0 1 0 .1 0 M0 -26a2 2 0 1 0 .1 0 M0 -39a4 4 0 1 0 .1 0 M0 -54a6 6 0 1 0 .1 0\"/><path transform=\"rotate(45.0)\" d=\"M0 -17a1 1 0 1 0 .1 0 M0 -26a2 2 0 1 0 .1 0 M0 -39a4 4 0 1 0 .1 0 M0 -54a6 6 0 1 0 .1 0\"/><path transform=\"rotate(90.0)\" d=\"M0 -17a1 1 0 1 0 .1 0 M0 -26a2 2 0 1 0 .1 0 M0 -39a4 4 0 1 0 .1 0 M0 -54a6 6 0 1 0 .1 0\"/><path transform=\"rotate(135.0)\" d=\"M0 -17a1 1 0 1 0 .1 0 M0 -26a2 2 0 1 0 .1 0 M0 -39a4 4 0 1 0 .1 0 M0 -54a6 6 0 1 0 .1 0\"/><path transform=\"rotate(180.0)\" d=\"M0 -17a1 1 0 1 0 .1 0 M0 -26a2 2 0 1 0 .1 0 M0 -39a4 4 0 1 0 .1 0 M0 -54a6 6 0 1 0 .1 0\"/><path transform=\"rotate(225.0)\" d=\"M0 -17a1 1 0 1 0 .1 0 M0 -26a2 2 0 1 0 .1 0 M0 -39a4 4 0 1 0 .1 0 M0 -54a6 6 0 1 0 .1 0\"/><path transform=\"rotate(270.0)\" d=\"M0 -17a1 1 0 1 0 .1 0 M0 -26a2 2 0 1 0 .1 0 M0 -39a4 4 0 1 0 .1 0 M0 -54a6 6 0 1 0 .1 0\"/><path transform=\"rotate(315.0)\" d=\"M0 -17a1 1 0 1 0 .1 0 M0 -26a2 2 0 1 0 .1 0 M0 -39a4 4 0 1 0 .1 0 M0 -54a6 6 0 1 0 .1 0\"/><circle r=\"6\"/><circle r=\"2\" fill=\"#87654f\"/></g></svg>",
@@ -78,9 +79,9 @@ export const papers = [
   },
   {
     "f": "曼陀罗",
-    "n": "丝带旋结",
-    "t": "流线",
-    "d": "先画一个倾斜的长环，再沿着一侧勾出丝带的宽度。",
+    get n() { return t('丝带旋结'); },
+    get t() { return t('流线'); },
+    get d() { return t('先画一个倾斜的长环，再沿着一侧勾出丝带的宽度。'); },
     "v": [
       "<svg viewBox=\"0 0 200 150\" aria-hidden=\"true\"><g transform=\"translate(100 75)\" stroke=\"#965f74\" stroke-width=\"1.25\" fill=\"#f8dbe0\"><path transform=\"rotate(0.0)\" d=\"M0 -14 C-28 -25 -12 -57 7 -60 C24 -55 -5 -28 0 -14Z M2 -18 Q-13 -34 5 -53\"/><path transform=\"rotate(60.0)\" d=\"M0 -14 C-28 -25 -12 -57 7 -60 C24 -55 -5 -28 0 -14Z M2 -18 Q-13 -34 5 -53\"/><path transform=\"rotate(120.0)\" d=\"M0 -14 C-28 -25 -12 -57 7 -60 C24 -55 -5 -28 0 -14Z M2 -18 Q-13 -34 5 -53\"/><path transform=\"rotate(180.0)\" d=\"M0 -14 C-28 -25 -12 -57 7 -60 C24 -55 -5 -28 0 -14Z M2 -18 Q-13 -34 5 -53\"/><path transform=\"rotate(240.0)\" d=\"M0 -14 C-28 -25 -12 -57 7 -60 C24 -55 -5 -28 0 -14Z M2 -18 Q-13 -34 5 -53\"/><path transform=\"rotate(300.0)\" d=\"M0 -14 C-28 -25 -12 -57 7 -60 C24 -55 -5 -28 0 -14Z M2 -18 Q-13 -34 5 -53\"/><circle r=\"6\"/><circle r=\"2\" fill=\"#965f74\"/></g></svg>",
       "<svg viewBox=\"0 0 200 150\" aria-hidden=\"true\"><g transform=\"translate(100 75)\" stroke=\"#87654f\" stroke-width=\"1.25\" fill=\"#f9e6cb\"><path transform=\"rotate(0.0)\" d=\"M0 -14 C-28 -25 -12 -57 7 -60 C24 -55 -5 -28 0 -14Z M2 -18 Q-13 -34 5 -53\"/><path transform=\"rotate(45.0)\" d=\"M0 -14 C-28 -25 -12 -57 7 -60 C24 -55 -5 -28 0 -14Z M2 -18 Q-13 -34 5 -53\"/><path transform=\"rotate(90.0)\" d=\"M0 -14 C-28 -25 -12 -57 7 -60 C24 -55 -5 -28 0 -14Z M2 -18 Q-13 -34 5 -53\"/><path transform=\"rotate(135.0)\" d=\"M0 -14 C-28 -25 -12 -57 7 -60 C24 -55 -5 -28 0 -14Z M2 -18 Q-13 -34 5 -53\"/><path transform=\"rotate(180.0)\" d=\"M0 -14 C-28 -25 -12 -57 7 -60 C24 -55 -5 -28 0 -14Z M2 -18 Q-13 -34 5 -53\"/><path transform=\"rotate(225.0)\" d=\"M0 -14 C-28 -25 -12 -57 7 -60 C24 -55 -5 -28 0 -14Z M2 -18 Q-13 -34 5 -53\"/><path transform=\"rotate(270.0)\" d=\"M0 -14 C-28 -25 -12 -57 7 -60 C24 -55 -5 -28 0 -14Z M2 -18 Q-13 -34 5 -53\"/><path transform=\"rotate(315.0)\" d=\"M0 -14 C-28 -25 -12 -57 7 -60 C24 -55 -5 -28 0 -14Z M2 -18 Q-13 -34 5 -53\"/><circle r=\"6\"/><circle r=\"2\" fill=\"#87654f\"/></g></svg>",
@@ -89,9 +90,9 @@ export const papers = [
   },
   {
     "f": "缠绕画",
-    "n": "潮汐小窗",
-    "t": "流线",
-    "d": "画一列起伏的小浪，让下一条线跟随上一条。",
+    get n() { return t('潮汐小窗'); },
+    get t() { return t('流线'); },
+    get d() { return t('画一列起伏的小浪，让下一条线跟随上一条。'); },
     "v": [
       "<svg viewBox=\"0 0 200 150\" aria-hidden=\"true\"><defs><pattern id=\"p0_0\" width=\"32\" height=\"32\" patternUnits=\"userSpaceOnUse\"><svg width=\"32\" height=\"32\" viewBox=\"0 0 24 24\"><path d=\"M-1 8 Q5 0 12 8 T25 8 M-1 17 Q5 9 12 17 T25 17\" fill=\"none\" stroke=\"#665961\" stroke-width=\"1.15\" stroke-linecap=\"round\"/></svg></pattern></defs><rect x=\"39\" y=\"14\" width=\"122\" height=\"122\" rx=\"6\" fill=\"#fffaf3\" stroke=\"#d8cbbd\"/><rect x=\"43\" y=\"18\" width=\"114\" height=\"114\" rx=\"4\" fill=\"url(#p0_0)\"/></svg>",
       "<svg viewBox=\"0 0 200 150\" aria-hidden=\"true\"><defs><pattern id=\"p0_1\" width=\"25\" height=\"25\" patternUnits=\"userSpaceOnUse\"><svg width=\"25\" height=\"25\" viewBox=\"0 0 24 24\"><path d=\"M-1 8 Q5 0 12 8 T25 8 M-1 17 Q5 9 12 17 T25 17\" fill=\"none\" stroke=\"#665961\" stroke-width=\"1.15\" stroke-linecap=\"round\"/></svg></pattern></defs><rect x=\"39\" y=\"14\" width=\"122\" height=\"122\" rx=\"6\" fill=\"#fffaf3\" stroke=\"#d8cbbd\"/><rect x=\"43\" y=\"18\" width=\"114\" height=\"114\" rx=\"4\" fill=\"url(#p0_1)\"/></svg>",
@@ -100,9 +101,9 @@ export const papers = [
   },
   {
     "f": "缠绕画",
-    "n": "叶脉手记",
-    "t": "植物",
-    "d": "先画一根弯茎，再沿两侧交错添上叶片。",
+    get n() { return t('叶脉手记'); },
+    get t() { return t('植物'); },
+    get d() { return t('先画一根弯茎，再沿两侧交错添上叶片。'); },
     "v": [
       "<svg viewBox=\"0 0 200 150\" aria-hidden=\"true\"><defs><pattern id=\"p1_0\" width=\"32\" height=\"32\" patternUnits=\"userSpaceOnUse\"><svg width=\"32\" height=\"32\" viewBox=\"0 0 24 24\"><path d=\"M1 25 Q11 17 22 -1 M6 19 Q-1 10 10 13 M13 12 Q14 3 19 4 M15 9 Q23 11 22 5\" fill=\"none\" stroke=\"#665961\" stroke-width=\"1.15\" stroke-linecap=\"round\"/></svg></pattern></defs><rect x=\"39\" y=\"14\" width=\"122\" height=\"122\" rx=\"6\" fill=\"#fffaf3\" stroke=\"#d8cbbd\"/><rect x=\"43\" y=\"18\" width=\"114\" height=\"114\" rx=\"4\" fill=\"url(#p1_0)\"/></svg>",
       "<svg viewBox=\"0 0 200 150\" aria-hidden=\"true\"><defs><pattern id=\"p1_1\" width=\"25\" height=\"25\" patternUnits=\"userSpaceOnUse\"><svg width=\"25\" height=\"25\" viewBox=\"0 0 24 24\"><path d=\"M1 25 Q11 17 22 -1 M6 19 Q-1 10 10 13 M13 12 Q14 3 19 4 M15 9 Q23 11 22 5\" fill=\"none\" stroke=\"#665961\" stroke-width=\"1.15\" stroke-linecap=\"round\"/></svg></pattern></defs><rect x=\"39\" y=\"14\" width=\"122\" height=\"122\" rx=\"6\" fill=\"#fffaf3\" stroke=\"#d8cbbd\"/><rect x=\"43\" y=\"18\" width=\"114\" height=\"114\" rx=\"4\" fill=\"url(#p1_1)\"/></svg>",
@@ -111,9 +112,9 @@ export const papers = [
   },
   {
     "f": "缠绕画",
-    "n": "卵石小径",
-    "t": "有机",
-    "d": "从一块不规则卵石开始，让下一块贴着它的边缘长出来。",
+    get n() { return t('卵石小径'); },
+    get t() { return t('有机'); },
+    get d() { return t('从一块不规则卵石开始，让下一块贴着它的边缘长出来。'); },
     "v": [
       "<svg viewBox=\"0 0 200 150\" aria-hidden=\"true\"><defs><pattern id=\"p2_0\" width=\"32\" height=\"32\" patternUnits=\"userSpaceOnUse\"><svg width=\"32\" height=\"32\" viewBox=\"0 0 24 24\"><path d=\"M1 7 Q-1 0 9 1 Q18 0 15 8 Q9 15 1 7Z M10 19 Q9 11 18 10 Q25 9 23 18 Q20 26 10 19Z\" fill=\"none\" stroke=\"#665961\" stroke-width=\"1.15\" stroke-linecap=\"round\"/></svg></pattern></defs><rect x=\"39\" y=\"14\" width=\"122\" height=\"122\" rx=\"6\" fill=\"#fffaf3\" stroke=\"#d8cbbd\"/><rect x=\"43\" y=\"18\" width=\"114\" height=\"114\" rx=\"4\" fill=\"url(#p2_0)\"/></svg>",
       "<svg viewBox=\"0 0 200 150\" aria-hidden=\"true\"><defs><pattern id=\"p2_1\" width=\"25\" height=\"25\" patternUnits=\"userSpaceOnUse\"><svg width=\"25\" height=\"25\" viewBox=\"0 0 24 24\"><path d=\"M1 7 Q-1 0 9 1 Q18 0 15 8 Q9 15 1 7Z M10 19 Q9 11 18 10 Q25 9 23 18 Q20 26 10 19Z\" fill=\"none\" stroke=\"#665961\" stroke-width=\"1.15\" stroke-linecap=\"round\"/></svg></pattern></defs><rect x=\"39\" y=\"14\" width=\"122\" height=\"122\" rx=\"6\" fill=\"#fffaf3\" stroke=\"#d8cbbd\"/><rect x=\"43\" y=\"18\" width=\"114\" height=\"114\" rx=\"4\" fill=\"url(#p2_1)\"/></svg>",
@@ -122,9 +123,9 @@ export const papers = [
   },
   {
     "f": "缠绕画",
-    "n": "织带交错",
-    "t": "编织",
-    "d": "先画一条带子，下一条经过它时留出遮挡的缺口。",
+    get n() { return t('织带交错'); },
+    get t() { return t('编织'); },
+    get d() { return t('先画一条带子，下一条经过它时留出遮挡的缺口。'); },
     "v": [
       "<svg viewBox=\"0 0 200 150\" aria-hidden=\"true\"><defs><pattern id=\"p3_0\" width=\"32\" height=\"32\" patternUnits=\"userSpaceOnUse\"><svg width=\"32\" height=\"32\" viewBox=\"0 0 24 24\"><path d=\"M0 4H24 M0 9H24 M5 0V4 M10 0V4 M5 9V24 M10 9V24\" fill=\"none\" stroke=\"#665961\" stroke-width=\"1.15\" stroke-linecap=\"round\"/></svg></pattern></defs><rect x=\"39\" y=\"14\" width=\"122\" height=\"122\" rx=\"6\" fill=\"#fffaf3\" stroke=\"#d8cbbd\"/><rect x=\"43\" y=\"18\" width=\"114\" height=\"114\" rx=\"4\" fill=\"url(#p3_0)\"/></svg>",
       "<svg viewBox=\"0 0 200 150\" aria-hidden=\"true\"><defs><pattern id=\"p3_1\" width=\"25\" height=\"25\" patternUnits=\"userSpaceOnUse\"><svg width=\"25\" height=\"25\" viewBox=\"0 0 24 24\"><path d=\"M0 4H24 M0 9H24 M5 0V4 M10 0V4 M5 9V24 M10 9V24\" fill=\"none\" stroke=\"#665961\" stroke-width=\"1.15\" stroke-linecap=\"round\"/></svg></pattern></defs><rect x=\"39\" y=\"14\" width=\"122\" height=\"122\" rx=\"6\" fill=\"#fffaf3\" stroke=\"#d8cbbd\"/><rect x=\"43\" y=\"18\" width=\"114\" height=\"114\" rx=\"4\" fill=\"url(#p3_1)\"/></svg>",
@@ -133,9 +134,9 @@ export const papers = [
   },
   {
     "f": "缠绕画",
-    "n": "梯田等高线",
-    "t": "流线",
-    "d": "绕着一个弯角添三道线，保留一处宽一些的空隙。",
+    get n() { return t('梯田等高线'); },
+    get t() { return t('流线'); },
+    get d() { return t('绕着一个弯角添三道线，保留一处宽一些的空隙。'); },
     "v": [
       "<svg viewBox=\"0 0 200 150\" aria-hidden=\"true\"><defs><pattern id=\"p4_0\" width=\"32\" height=\"32\" patternUnits=\"userSpaceOnUse\"><svg width=\"32\" height=\"32\" viewBox=\"0 0 24 24\"><path d=\"M-1 21 C17 23 4 2 25 3 M-1 16 C12 18 1 -2 24 -2 M1 25 C22 27 10 7 25 8\" fill=\"none\" stroke=\"#665961\" stroke-width=\"1.15\" stroke-linecap=\"round\"/></svg></pattern></defs><rect x=\"39\" y=\"14\" width=\"122\" height=\"122\" rx=\"6\" fill=\"#fffaf3\" stroke=\"#d8cbbd\"/><rect x=\"43\" y=\"18\" width=\"114\" height=\"114\" rx=\"4\" fill=\"url(#p4_0)\"/></svg>",
       "<svg viewBox=\"0 0 200 150\" aria-hidden=\"true\"><defs><pattern id=\"p4_1\" width=\"25\" height=\"25\" patternUnits=\"userSpaceOnUse\"><svg width=\"25\" height=\"25\" viewBox=\"0 0 24 24\"><path d=\"M-1 21 C17 23 4 2 25 3 M-1 16 C12 18 1 -2 24 -2 M1 25 C22 27 10 7 25 8\" fill=\"none\" stroke=\"#665961\" stroke-width=\"1.15\" stroke-linecap=\"round\"/></svg></pattern></defs><rect x=\"39\" y=\"14\" width=\"122\" height=\"122\" rx=\"6\" fill=\"#fffaf3\" stroke=\"#d8cbbd\"/><rect x=\"43\" y=\"18\" width=\"114\" height=\"114\" rx=\"4\" fill=\"url(#p4_1)\"/></svg>",
@@ -144,9 +145,9 @@ export const papers = [
   },
   {
     "f": "缠绕画",
-    "n": "鱼鳞小扇",
-    "t": "扇纹",
-    "d": "叠两排半圆，把下一排的顶点放在上一排的缝隙里。",
+    get n() { return t('鱼鳞小扇'); },
+    get t() { return t('扇纹'); },
+    get d() { return t('叠两排半圆，把下一排的顶点放在上一排的缝隙里。'); },
     "v": [
       "<svg viewBox=\"0 0 200 150\" aria-hidden=\"true\"><defs><pattern id=\"p5_0\" width=\"32\" height=\"32\" patternUnits=\"userSpaceOnUse\"><svg width=\"32\" height=\"32\" viewBox=\"0 0 24 24\"><path d=\"M0 12 Q6 -2 12 12 Q18 -2 24 12 M-6 24 Q0 10 6 24 Q12 10 18 24 Q24 10 30 24\" fill=\"none\" stroke=\"#665961\" stroke-width=\"1.15\" stroke-linecap=\"round\"/></svg></pattern></defs><rect x=\"39\" y=\"14\" width=\"122\" height=\"122\" rx=\"6\" fill=\"#fffaf3\" stroke=\"#d8cbbd\"/><rect x=\"43\" y=\"18\" width=\"114\" height=\"114\" rx=\"4\" fill=\"url(#p5_0)\"/></svg>",
       "<svg viewBox=\"0 0 200 150\" aria-hidden=\"true\"><defs><pattern id=\"p5_1\" width=\"25\" height=\"25\" patternUnits=\"userSpaceOnUse\"><svg width=\"25\" height=\"25\" viewBox=\"0 0 24 24\"><path d=\"M0 12 Q6 -2 12 12 Q18 -2 24 12 M-6 24 Q0 10 6 24 Q12 10 18 24 Q24 10 30 24\" fill=\"none\" stroke=\"#665961\" stroke-width=\"1.15\" stroke-linecap=\"round\"/></svg></pattern></defs><rect x=\"39\" y=\"14\" width=\"122\" height=\"122\" rx=\"6\" fill=\"#fffaf3\" stroke=\"#d8cbbd\"/><rect x=\"43\" y=\"18\" width=\"114\" height=\"114\" rx=\"4\" fill=\"url(#p5_1)\"/></svg>",
@@ -155,9 +156,9 @@ export const papers = [
   },
   {
     "f": "缠绕画",
-    "n": "碎瓷留白",
-    "t": "几何",
-    "d": "把纸面分成大小不同的碎片，只在选中的碎片里排细线。",
+    get n() { return t('碎瓷留白'); },
+    get t() { return t('几何'); },
+    get d() { return t('把纸面分成大小不同的碎片，只在选中的碎片里排细线。'); },
     "v": [
       "<svg viewBox=\"0 0 200 150\" aria-hidden=\"true\"><defs><pattern id=\"p6_0\" width=\"32\" height=\"32\" patternUnits=\"userSpaceOnUse\"><svg width=\"32\" height=\"32\" viewBox=\"0 0 24 24\"><path d=\"M0 5 L10 0 L18 11 L5 15Z M7 17 L19 13 L24 22 L15 25Z M6 8L11 4 M7 11L13 6\" fill=\"none\" stroke=\"#665961\" stroke-width=\"1.15\" stroke-linecap=\"round\"/></svg></pattern></defs><rect x=\"39\" y=\"14\" width=\"122\" height=\"122\" rx=\"6\" fill=\"#fffaf3\" stroke=\"#d8cbbd\"/><rect x=\"43\" y=\"18\" width=\"114\" height=\"114\" rx=\"4\" fill=\"url(#p6_0)\"/></svg>",
       "<svg viewBox=\"0 0 200 150\" aria-hidden=\"true\"><defs><pattern id=\"p6_1\" width=\"25\" height=\"25\" patternUnits=\"userSpaceOnUse\"><svg width=\"25\" height=\"25\" viewBox=\"0 0 24 24\"><path d=\"M0 5 L10 0 L18 11 L5 15Z M7 17 L19 13 L24 22 L15 25Z M6 8L11 4 M7 11L13 6\" fill=\"none\" stroke=\"#665961\" stroke-width=\"1.15\" stroke-linecap=\"round\"/></svg></pattern></defs><rect x=\"39\" y=\"14\" width=\"122\" height=\"122\" rx=\"6\" fill=\"#fffaf3\" stroke=\"#d8cbbd\"/><rect x=\"43\" y=\"18\" width=\"114\" height=\"114\" rx=\"4\" fill=\"url(#p6_1)\"/></svg>",
@@ -166,9 +167,9 @@ export const papers = [
   },
   {
     "f": "缠绕画",
-    "n": "蕨芽旋纹",
-    "t": "植物",
-    "d": "把短茎慢慢卷成芽尖，给相邻的两株留一点距离。",
+    get n() { return t('蕨芽旋纹'); },
+    get t() { return t('植物'); },
+    get d() { return t('把短茎慢慢卷成芽尖，给相邻的两株留一点距离。'); },
     "v": [
       "<svg viewBox=\"0 0 200 150\" aria-hidden=\"true\"><defs><pattern id=\"p7_0\" width=\"32\" height=\"32\" patternUnits=\"userSpaceOnUse\"><svg width=\"32\" height=\"32\" viewBox=\"0 0 24 24\"><path d=\"M2 24 Q4 16 12 13 C24 8 16 -1 10 3 C3 7 9 12 13 8 Q15 5 11 6\" fill=\"none\" stroke=\"#665961\" stroke-width=\"1.15\" stroke-linecap=\"round\"/></svg></pattern></defs><rect x=\"39\" y=\"14\" width=\"122\" height=\"122\" rx=\"6\" fill=\"#fffaf3\" stroke=\"#d8cbbd\"/><rect x=\"43\" y=\"18\" width=\"114\" height=\"114\" rx=\"4\" fill=\"url(#p7_0)\"/></svg>",
       "<svg viewBox=\"0 0 200 150\" aria-hidden=\"true\"><defs><pattern id=\"p7_1\" width=\"25\" height=\"25\" patternUnits=\"userSpaceOnUse\"><svg width=\"25\" height=\"25\" viewBox=\"0 0 24 24\"><path d=\"M2 24 Q4 16 12 13 C24 8 16 -1 10 3 C3 7 9 12 13 8 Q15 5 11 6\" fill=\"none\" stroke=\"#665961\" stroke-width=\"1.15\" stroke-linecap=\"round\"/></svg></pattern></defs><rect x=\"39\" y=\"14\" width=\"122\" height=\"122\" rx=\"6\" fill=\"#fffaf3\" stroke=\"#d8cbbd\"/><rect x=\"43\" y=\"18\" width=\"114\" height=\"114\" rx=\"4\" fill=\"url(#p7_1)\"/></svg>",

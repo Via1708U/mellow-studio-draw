@@ -2,6 +2,7 @@
 // 前端保持纯静态，不需要自己的后端；项目地址与 anon key 写在 supabase-config.js。
 import {SUPABASE_URL, SUPABASE_ANON_KEY} from './supabase-config.js?v=2';
 import {icons} from './icons.js';
+import {t} from './i18n.js';
 
 const PROTECTED = new Set(['gallery', 'studio']);
 const NEXT_KEY = 'mellow.auth.next';
@@ -50,35 +51,35 @@ function redirectTo() {
 }
 
 function displayNameOf(user) {
-  return user?.user_metadata?.display_name?.trim() || user?.email?.split('@')[0] || '我';
+  return user?.user_metadata?.display_name?.trim() || user?.email?.split('@')[0] || t('我');
 }
 
 function toAuthError(error) {
   const code = error?.code || error?.error_code || '';
   const messages = {
-    invalid_credentials: '邮箱或密码不正确。',
-    email_not_confirmed: '邮箱还没有确认，请先到邮箱点击确认链接。',
-    user_already_exists: '这个邮箱已经注册过了，可以直接登录。',
-    email_exists: '这个邮箱已经注册过了，可以直接登录。',
-    weak_password: '密码强度不够，请换一个更复杂一点的密码。',
-    over_email_send_rate_limit: '邮件发送得太频繁了，请稍后再试。',
-    over_request_rate_limit: '请求有点频繁，请稍后再试。',
-    signup_disabled: '当前项目关闭了注册。',
-    email_provider_disabled: '当前项目还没有开启邮箱密码登录。',
-    session_not_found: '登录状态已失效，请重新登录。',
-    session_expired: '登录状态已过期，请重新登录。',
-    validation_failed: '请检查邮箱和密码的格式。'
+    invalid_credentials: t('邮箱或密码不正确。'),
+    email_not_confirmed: t('邮箱还没有确认，请先到邮箱点击确认链接。'),
+    user_already_exists: t('这个邮箱已经注册过了，可以直接登录。'),
+    email_exists: t('这个邮箱已经注册过了，可以直接登录。'),
+    weak_password: t('密码强度不够，请换一个更复杂一点的密码。'),
+    over_email_send_rate_limit: t('邮件发送得太频繁了，请稍后再试。'),
+    over_request_rate_limit: t('请求有点频繁，请稍后再试。'),
+    signup_disabled: t('当前项目关闭了注册。'),
+    email_provider_disabled: t('当前项目还没有开启邮箱密码登录。'),
+    session_not_found: t('登录状态已失效，请重新登录。'),
+    session_expired: t('登录状态已过期，请重新登录。'),
+    validation_failed: t('请检查邮箱和密码的格式。')
   };
   if (messages[code]) return new AuthError(messages[code], {code, status: error.status || 0});
   const detail = String(error?.message || '');
   if (error?.name === 'AuthRetryableFetchError' || /fetch|network/i.test(detail)) {
-    return new AuthError('连不上 Supabase，请检查网络，以及 supabase-config.js 里的项目地址。', {code: 'NETWORK'});
+    return new AuthError(t('连不上 Supabase，请检查网络，以及 supabase-config.js 里的项目地址。'), {code: 'NETWORK'});
   }
-  return new AuthError(detail || '这一步没有完成，请稍后再试。', {code: code || 'UNKNOWN', status: error?.status || 0});
+  return new AuthError(detail || t('这一步没有完成，请稍后再试。'), {code: code || 'UNKNOWN', status: error?.status || 0});
 }
 
 function notConfigured() {
-  return new AuthError('还没有配置 Supabase：请填写 dist/supabase-config.js 里的 Project URL 和 anon key。', {
+  return new AuthError(t('还没有配置 Supabase：请填写 dist/supabase-config.js 里的 Project URL 和 anon key。'), {
     code: 'NOT_CONFIGURED'
   });
 }
@@ -225,7 +226,7 @@ const auth = {
     const mobile = document.querySelector('#mobileAccount');
     const user = this.user;
     const name = displayNameOf(user);
-    const initial = [...name][0] || '我';
+    const initial = [...name][0] || t('我');
     const hint = user?.email ? ` title="${escapeText(user.email)}"` : '';
     if (account) {
       account.innerHTML = user
@@ -241,17 +242,17 @@ const auth = {
                  <small>${escapeText(user.email || '')}</small>
                </div>
                <button class="account-menu-item" type="button" role="menuitem" data-auth-action="logout">
-                 <span>退出登录</span>
-                 <small>仅退出当前浏览器</small>
+                 <span>${t('退出登录')}</span>
+                 <small>${t('仅退出当前浏览器')}</small>
                </button>
              </div>
            </div>`
-        : `<a class="quiet-button account-login" href="#login" aria-label="登录或注册账号">${icon('lock')}<span>登录 / 注册</span></a>`;
+        : `<a class="quiet-button account-login" href="#login" aria-label="${t('登录或注册账号')}">${icon('lock')}<span>${t('登录 / 注册')}</span></a>`;
     }
     if (mobile) {
       mobile.innerHTML = user
-        ? `<div class="mobile-account-row"><span class="user-avatar" aria-hidden="true">${escapeText(initial)}</span><div><strong>${escapeText(name)}</strong><small>${escapeText(user.email || '')}</small></div><button class="secondary" type="button" data-auth-action="logout">退出登录</button></div>`
-        : `<a class="secondary mobile-login" href="#login">登录 / 注册</a>`;
+        ? `<div class="mobile-account-row"><span class="user-avatar" aria-hidden="true">${escapeText(initial)}</span><div><strong>${escapeText(name)}</strong><small>${escapeText(user.email || '')}</small></div><button class="secondary" type="button" data-auth-action="logout">${t('退出登录')}</button></div>`
+        : `<a class="secondary mobile-login" href="#login">${t('登录 / 注册')}</a>`;
     }
   }
 };

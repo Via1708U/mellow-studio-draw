@@ -1,3 +1,4 @@
+import {t} from './i18n.js';
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 $('.skip-link').addEventListener('click', e => { if(document.body.classList.contains('editing')) { e.preventDefault(); $('#editor').focus(); } });
@@ -12,14 +13,14 @@ const menuToggle = $('.menu-toggle');
 function closeMenu() {
   if (menu.open) menu.close();
   menuToggle.setAttribute('aria-expanded', 'false');
-  menuToggle.setAttribute('aria-label', '打开导航');
+  menuToggle.setAttribute('aria-label', t('打开导航'));
   document.body.classList.remove('menu-open');
 }
 menuToggle.addEventListener('click', () => {
   if (menu.open) return closeMenu();
   menu.showModal();
   menuToggle.setAttribute('aria-expanded', 'true');
-  menuToggle.setAttribute('aria-label', '关闭导航');
+  menuToggle.setAttribute('aria-label', t('关闭导航'));
   document.body.classList.add('menu-open');
 });
 $('.menu-close').addEventListener('click', closeMenu);
@@ -42,9 +43,9 @@ const information = {
 const infoModal = $('#infoModal');
 $$('[data-info]').forEach(button => button.addEventListener('click', () => {
   const content = information[button.dataset.info];
-  $('#infoTitle').textContent = content.title;
+  $('#infoTitle').textContent = t(content.title);
   $('#infoContent').replaceChildren(...content.paragraphs.map(text => {
-    const p = document.createElement('p'); p.textContent = text; return p;
+    const p = document.createElement('p'); p.textContent = t(text); return p;
   }));
   infoModal.showModal();
 }));
@@ -149,10 +150,10 @@ document.addEventListener('mellow:page',()=>{closeMenu();updateClock();});
 function updateMotionPreference(){
   const off=paused||reduced.matches||still;
   document.documentElement.dataset.motion=off?'off':'on';
-  $('#motionToggle').textContent=off?'开启示意动画':'暂停示意动画';
+  $('#motionToggle').textContent=off?t('开启示意动画'):t('暂停示意动画');
   $('#motionToggle').setAttribute('aria-pressed',String(off));
   $('#motionToggle').disabled=reduced.matches||still;
-  if(reduced.matches)$('#motionToggle').textContent='已随系统减少动态';
+  if(reduced.matches)$('#motionToggle').textContent=t('已随系统减少动态');
   if(off)resetStory();
   if(reduced.matches||still){reveals.concat(words).forEach(el=>el.classList.add('is-revealed'));}
   if(still)document.documentElement.classList.remove('motion-ready');
@@ -161,6 +162,7 @@ function updateMotionPreference(){
 $('#motionToggle').addEventListener('click',()=>{paused=!paused;try{localStorage.setItem('mellow-motion-paused',String(paused));}catch{}updateMotionPreference();});
 reduced.addEventListener('change',updateMotionPreference);
 updateMotionPreference();
+document.addEventListener('mellow:langchange',updateMotionPreference);
 
 // Animate only a deliberate tool change, never every brush/slider update.
 let previousTool = document.querySelector('.tool.active')?.dataset.tool;

@@ -1,5 +1,6 @@
 // 登录与注册页的交互：切换面板、表单校验、错误提示与登录后的跳转。
 import {auth, AuthError} from './auth.js?v=2';
+import {t} from './i18n.js';
 
 const page = document.querySelector('#login');
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -46,8 +47,8 @@ if (page) {
     });
     if (hint) {
       hint.textContent = isLogin
-        ? '还没有账号？切换到注册，用邮箱就能开始。'
-        : '注册后如果收到确认邮件，请先点击邮件里的链接。';
+        ? t('还没有账号？切换到注册，用邮箱就能开始。')
+        : t('注册后如果收到确认邮件，请先点击邮件里的链接。');
     }
     if (focus) {
       const input = forms[isLogin ? 'login' : 'register'].querySelector('input');
@@ -66,15 +67,15 @@ if (page) {
     const password = form.elements.password;
     const address = email.value.trim();
     if (!address) {
-      setError(email, '请填写邮箱。');
+      setError(email, t('请填写邮箱。'));
       ok = false;
     } else if (!EMAIL.test(address)) {
-      setError(email, '邮箱格式看起来不太对。');
+      setError(email, t('邮箱格式看起来不太对。'));
       ok = false;
     }
     if (isLogin) {
       if (!password.value) {
-        setError(password, '请填写密码。');
+        setError(password, t('请填写密码。'));
         ok = false;
       }
       return ok;
@@ -82,28 +83,28 @@ if (page) {
     const name = form.elements.displayName;
     const confirm = form.elements.confirm;
     if (name.value.trim().length > 24) {
-      setError(name, '称呼请控制在 24 个字以内。');
+      setError(name, t('称呼请控制在 24 个字以内。'));
       ok = false;
     }
     if (password.value.length < 8) {
-      setError(password, '密码至少需要 8 位。');
+      setError(password, t('密码至少需要 8 位。'));
       ok = false;
     } else if (password.value.length > 72) {
-      setError(password, '密码请控制在 72 位以内。');
+      setError(password, t('密码请控制在 72 位以内。'));
       ok = false;
     }
     if (confirm.value !== password.value) {
-      setError(confirm, '两次输入的密码不一样。');
+      setError(confirm, t('两次输入的密码不一样。'));
       ok = false;
     }
     return ok;
   }
 
   function messageOf(error) {
-    if (!(error instanceof AuthError)) return '这一步没有完成，请稍后再试。';
-    if (error.code === 'NETWORK') return '连不上 Supabase，请检查网络和项目地址配置。';
-    if (error.code === 'NOT_CONFIGURED') return '还没有配置 Supabase，请先填写 supabase-config.js。';
-    if (error.code === 'TOO_MANY_REQUESTS' || error.code === 'over_request_rate_limit') return '尝试得有点频繁，歇一会儿再试。';
+    if (!(error instanceof AuthError)) return t('这一步没有完成，请稍后再试。');
+    if (error.code === 'NETWORK') return t('连不上 Supabase，请检查网络和项目地址配置。');
+    if (error.code === 'NOT_CONFIGURED') return t('还没有配置 Supabase，请先填写 supabase-config.js。');
+    if (error.code === 'TOO_MANY_REQUESTS' || error.code === 'over_request_rate_limit') return t('尝试得有点频繁，歇一会儿再试。');
     return error.message;
   }
 
@@ -113,9 +114,9 @@ if (page) {
     const idle = button.textContent;
     fields.forEach(input => { input.readOnly = true; });
     button.disabled = true;
-    button.textContent = form === forms.login ? '正在登录…' : '正在注册…';
+    button.textContent = form === forms.login ? t('正在登录…') : t('正在注册…');
     if (box) {
-      box.textContent = form === forms.login ? '正在确认账号…' : '正在创建账号…';
+      box.textContent = form === forms.login ? t('正在确认账号…') : t('正在创建账号…');
       box.classList.remove('is-success');
     }
     try {
@@ -125,7 +126,7 @@ if (page) {
         return;
       }
       if (box) {
-        box.textContent = form === forms.login ? '登录成功，正在回到画室…' : '注册成功，正在进入画室…';
+        box.textContent = form === forms.login ? t('登录成功，正在回到画室…') : t('注册成功，正在进入画室…');
         box.classList.add('is-success');
       }
       const next = auth.takeNext();
@@ -160,7 +161,7 @@ if (page) {
       if (!result?.needsConfirmation) return;
       setTab('login', {focus: true});
       if (status.login) {
-        status.login.textContent = '注册成功。请到邮箱点击确认链接，然后回来登录。';
+        status.login.textContent = t('注册成功。请到邮箱点击确认链接，然后回来登录。');
         status.login.classList.add('is-success');
       }
     });
@@ -180,7 +181,7 @@ if (page) {
       const reveal = input.type === 'password';
       input.type = reveal ? 'text' : 'password';
       button.setAttribute('aria-pressed', String(reveal));
-      button.textContent = reveal ? '隐藏' : '显示';
+      button.textContent = reveal ? t('隐藏') : t('显示');
     });
   });
 

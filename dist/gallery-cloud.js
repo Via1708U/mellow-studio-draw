@@ -4,6 +4,7 @@
 //   - 登录时在头部加双标签，"云端"标签下用 cloud.listCloudProjects 渲染
 import * as cloud from './cloud.js';
 import {auth} from './auth.js?v=2';
+import {t} from './i18n.js';
 
 const TAB_LOCAL = 'local';
 const TAB_CLOUD = 'cloud';
@@ -21,14 +22,14 @@ export function injectGalleryTabs(selector = '#galleryGrid') {
   tabs.id = 'galleryTabs';
   tabs.className = 'gallery-tabs';
   tabs.innerHTML = `
-    <button type="button" class="gallery-tab active" data-gallery-tab="local">🗂 本地作品</button>
-    <button type="button" class="gallery-tab" data-gallery-tab="cloud" ${auth.isAuthenticated ? '' : 'disabled'}>☁ 云端同步作品</button>
+    <button type="button" class="gallery-tab active" data-gallery-tab="local">🗂 ${t('本地作品')}</button>
+    <button type="button" class="gallery-tab" data-gallery-tab="cloud" ${auth.isAuthenticated ? '' : 'disabled'}>☁ ${t('云端同步作品')}</button>
   `;
   grid.parentNode.insertBefore(tabs, grid);
   tabs.addEventListener('click', async (event) => {
     const btn = event.target.closest('[data-gallery-tab]');
     if (!btn) return;
-    if (btn.disabled) { toast('登录后可以使用云端同步。'); return; }
+    if (btn.disabled) { toast(t('登录后可以使用云端同步。')); return; }
     currentTab = btn.dataset.galleryTab;
     tabs.querySelectorAll('.gallery-tab').forEach(b => b.classList.toggle('active', b === btn));
     await renderGalleryTab();
@@ -38,7 +39,7 @@ export function injectGalleryTabs(selector = '#galleryGrid') {
 async function renderGalleryTab() {
   const grid = document.querySelector('#galleryGrid');
   if (!grid) return;
-  grid.innerHTML = `<div class="gallery-skeleton" aria-hidden="true"></div><span class="sr-only" role="status">正在读取作品</span>`;
+  grid.innerHTML = `<div class="gallery-skeleton" aria-hidden="true"></div><span class="sr-only" role="status">${t('正在读取作品')}</span>`;
   try {
     if (currentTab === TAB_LOCAL || !auth.isAuthenticated) {
       await window.__mellow_renderLocal?.();
@@ -48,26 +49,26 @@ async function renderGalleryTab() {
     grid.innerHTML = rows.length
       ? rows.map(p => `
           <article class="gallery-card gallery-cloud-card">
-            <button class="gallery-cover" data-action="open-cloud-project" data-id="${esc(p.id)}" aria-label="打开 ${esc(p.name)}">
+            <button class="gallery-cover" data-action="open-cloud-project" data-id="${esc(p.id)}" aria-label="${t('打开 {name}', {name: esc(p.name)})}">
               ${p.thumbnail ? `<img src="${esc(p.thumbnail)}" alt="${esc(p.name)}">` : '<i data-icon="cloud"></i>'}
             </button>
             <div class="gallery-info">
               <div>
                 <h3>${esc(p.name)}</h3>
-                <small>${new Date(p.updated_at).toLocaleDateString('zh-CN')} · 云端</small>
+                <small>${new Date(p.updated_at).toLocaleDateString('zh-CN')} · ${t('云端')}</small>
               </div>
               <div class="button-row">
-                <button class="icon-button" data-action="download-cloud" data-id="${esc(p.id)}" aria-label="下载到本地" title="下载到本地"><i data-icon="download"></i></button>
-                <button class="icon-button danger" data-action="delete-cloud-project" data-id="${esc(p.id)}" aria-label="删除云端作品"><i data-icon="trash"></i></button>
+                <button class="icon-button" data-action="download-cloud" data-id="${esc(p.id)}" aria-label="${t('下载到本地')}" title="${t('下载到本地')}"><i data-icon="download"></i></button>
+                <button class="icon-button danger" data-action="delete-cloud-project" data-id="${esc(p.id)}" aria-label="${t('删除云端作品')}"><i data-icon="trash"></i></button>
               </div>
             </div>
           </article>`).join('')
-      : `<div class="empty-state"><span>☁</span><h2>还没有同步到云端的作品</h2><p>打开一张本地作品，在编辑器里点"同步到云端"就能存过来。</p></div>`;
+      : `<div class="empty-state"><span>☁</span><h2>${t('还没有同步到云端的作品')}</h2><p>${t('打开一张本地作品，在编辑器里点"同步到云端"就能存过来。')}</p></div>`;
     import('./icons.js').then(() => grid.querySelectorAll('[data-icon]').forEach(el => {
       const icons = globalThis.icons; if (icons?.[el.dataset.icon]) el.innerHTML = icons[el.dataset.icon];
     }));
   } catch (error) {
-    grid.innerHTML = `<div class="empty-state">${error.message || '云端作品暂时没拿到。'}</div>`;
+    grid.innerHTML = `<div class="empty-state">${error.message || t('云端作品暂时没拿到。')}</div>`;
   }
 }
 
